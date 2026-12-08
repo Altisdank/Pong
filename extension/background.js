@@ -41,7 +41,7 @@ async function deliver(tabId, message) {
     return await browser.tabs.sendMessage(tabId, message);
   } catch (e) {
     if (!NO_RECEIVER.test(String(e?.message || e)) || !browser.scripting) throw e;
-    await browser.scripting.executeScript({ target: { tabId }, files: ['content.js'] });
+    await browser.scripting.executeScript({ target: { tabId }, files: ['compat.js', 'content.js'] });
     return browser.tabs.sendMessage(tabId, message);
   }
 }

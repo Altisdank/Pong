@@ -2,11 +2,17 @@
 
 **Two AIs. One thread. You decide when it stops.**
 
-PONG is an experimental, local Firefox add-on that passes answers back and forth between **one ChatGPT conversation** and **one Claude conversation** that you choose. No API keys, no backend, no telemetry. Made by **AltisDank**.
+PONG is an experimental, local Firefox and Chrome add-on that passes answers back and forth between **one ChatGPT conversation** and **one Claude conversation** that you choose. No API keys, no backend, no telemetry. Made by **AltisDank**.
 
 Website: https://altisdank.github.io/Pong/
 
 > **Status: 0.1.0, proof of concept.** The code is tested automatically, but typing into and reading from the live, signed-in ChatGPT and Claude sites can only be checked by hand in Firefox. Both sites change and can break the automation. Try it with harmless messages first.
+
+## Quick start (Chrome)
+
+1. Download `pong-chrome-0.1.0.zip` from the website (or `docs/download/`) and unzip it.
+2. Open `chrome://extensions`, turn on **Developer mode**, press **Load unpacked** and pick the unzipped folder. It stays installed after a restart.
+3. Continue from step 4 below.
 
 ## Quick start (Firefox)
 
@@ -43,7 +49,7 @@ npm run check
 npm run build
 ```
 
-`npm run build` writes `dist/pong-firefox-0.1.0.zip` (the add-on only, with `manifest.json` at its root), copies it to `docs/download/`, and writes `dist/pong-github-project-0.1.0.zip` (the whole project).
+`npm run build` writes `dist/pong-firefox-0.1.0.zip` and `dist/pong-chrome-0.1.0.zip` (each with `manifest.json` at its root; the Chrome build swaps in a service worker, `sw.js`), copies both to `docs/download/`, and writes `dist/pong-github-project-0.1.0.zip` (the whole project).
 
 ## Paywall hook (off)
 
@@ -52,7 +58,7 @@ npm run build
 ## Structure
 
 ```text
-extension/   the Firefox add-on (manifest, background, content script, popup, licence hook)
+extension/   the add-on (manifest, background, content script, popup, licence hook, compat.js for Chrome)
 docs/        the website for GitHub Pages, with the add-on zip in docs/download/
 tests/       automated tests (node --test)
 tools/       checks and the zip builder

@@ -12,5 +12,21 @@ execFileSync('zip', ['-qr', extensionZip, '.'], { cwd: path.join(root, 'extensio
 const siteDownload = path.join(root, 'docs/download');
 fs.mkdirSync(siteDownload, { recursive: true });
 fs.copyFileSync(extensionZip, path.join(siteDownload, `pong-firefox-${version}.zip`));
+// Chrome: the same files, a Chrome manifest and a service worker that loads the background scripts.
+const chromeZip = path.join(dist, `pong-chrome-${version}.zip`);
+const chromeDir = path.join(dist, 'chrome');
+fs.rmSync(chromeDir, { recursive: true, force: true });
+fs.rmSync(chromeZip, { force: true });
+fs.cpSync(path.join(root, 'extension'), chromeDir, { recursive: true });
+const cm = JSON.parse(fs.readFileSync(path.join(chromeDir, 'manifest.json'), 'utf8'));
+const scripts = cm.background.scripts;
+delete cm.browser_specific_settings;
+delete cm.author;
+cm.minimum_chrome_version = '120';
+cm.background = { service_worker: 'sw.js' };
+fs.writeFileSync(path.join(chromeDir, 'manifest.json'), JSON.stringify(cm, null, 2) + '\n');
+fs.writeFileSync(path.join(chromeDir, 'sw.js'), `/* Chrome service worker: loads the same background scripts Firefox runs. */\nimportScripts(${scripts.map(s => `'${s}'`).join(', ')});\n`);
+execFileSync('zip', ['-qr', chromeZip, '.'], { cwd: chromeDir });
+fs.copyFileSync(chromeZip, path.join(siteDownload, `pong-chrome-${version}.zip`));
 execFileSync('zip', ['-qr', projectZip, 'extension', 'docs', 'tests', 'tools', '.github', '.gitignore', 'LICENSE', 'README.md', 'SECURITY.md', 'CONTRIBUTING.md', 'package.json'], { cwd: root });
-console.log(`✓ ${extensionZip}\n✓ ${projectZip}`);
+console.log(`✓ ${extensionZip}\n✓ ${chromeZip}\n✓ ${projectZip}`);

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PONG: a Firefox add-on that lets ChatGPT and Claude debate</title>
+<title>PONG: a Firefox and Chrome add-on that lets ChatGPT and Claude debate</title>
 <meta name="description" content="Pick one ChatGPT chat and one Claude chat, give them a shared task, and PONG relays each finished answer between them. Local, open source, no API keys.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="PONG: a Firefox add-on that lets ChatGPT and Claude debate">
+<meta property="og:title" content="PONG: a Firefox and Chrome add-on that lets ChatGPT and Claude debate">
 <meta property="og:description" content="One shared task, two AI chats, answers relayed one at a time until your limit.">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -187,7 +187,7 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
             <a class="menu-card span-3 start-10" href="#install">
               <div class="panel pong-menu-panel"><span class="ic-tile ic-tile--40"><img class="ic ic-40" src="assets/icons/firefox.svg" alt="Firefox" width="39" height="40"></span></div>
               <span class="t-card">Version 0.1</span>
-              <span class="t-small muted">For Firefox 128 and later</span>
+              <span class="t-small muted">For Firefox and Chrome</span>
             </a>
           </div>
         </div>
@@ -197,7 +197,7 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
     </nav>
     <div class="nav__actions">
       <a class="nav__link" href="https://github.com/Altisdank/Pong">Source code</a>
-      <a class="btn btn--primary" href="download/pong-firefox-0.1.0.zip" download>Download the add-on</a>
+      <a class="btn btn--primary" href="#install">Download the add-on</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -210,12 +210,12 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
     <img class="hero__bg" src="img/pong-0.webp" alt="" style="--ly-pos: 62% 50%; --ly-pos-phone: 70% 50%" fetchpriority="high" width="1344" height="752">
     <div class="wrap"><div class="hero-text">
       <div class="hero__text">
-        <h1 id="hero-h">Firefox add-on for ChatGPT and Claude debates</h1>
+        <h1 id="hero-h">Browser add-on for ChatGPT and Claude debates</h1>
         <p class="hero__lead">Pick a ChatGPT chat and a Claude chat, give them one task, and PONG passes each finished answer across until your limit of 4 to 20 replies.</p>
-        <div class="btn-row"><a class="btn btn--primary" href="download/pong-firefox-0.1.0.zip" download>Download the add-on</a><a class="btn btn--secondary" href="#how">See how it works</a></div>
+        <div class="btn-row"><a class="btn btn--primary" href="download/pong-firefox-0.1.0.zip" download>Download for Firefox</a><a class="btn btn--secondary" href="download/pong-chrome-0.1.0.zip" download>Download for Chrome</a></div>
       </div>
       <dl class="hero__facts">
-        <div><dt>Browser</dt><dd>Firefox 128 and later</dd></div>
+        <div><dt>Browsers</dt><dd>Firefox 128+, Chrome 120+</dd></div>
         <div><dt>Replies</dt><dd>4 to 20 a session</dd></div>
         <div><dt>Keys</dt><dd>No API keys needed</dd></div>
         <div><dt>Licence</dt><dd>Free, MIT</dd></div>
@@ -361,7 +361,7 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
         <article class="card card--row span-4">
           <span class="step-num">1</span>
           <h3>Open two chats</h3>
-          <p>One existing ChatGPT chat and one Claude chat, each in its own Firefox tab.</p>
+          <p>One existing ChatGPT chat and one Claude chat, each in its own browser tab.</p>
           <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit">
             <div class="pp" aria-hidden="true">
               <div class="pp__field"><span class="pp__label">ChatGPT</span><span class="pp__select"><img src="assets/icons/openai.svg" alt=""><span>Thesis outline, chapter 2</span></span></div>
@@ -489,6 +489,7 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
   </section>
 
   <style>
+    .inst-h { font-size: 18px; font-weight: 500; margin: var(--s-6) 0 0; color: var(--gold); }
     .install-list { counter-reset: st; display: grid; margin: var(--s-6) 0 0; padding: 0; list-style: none; }
     .install-list li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--s-4); padding: var(--s-4) 0; border-bottom: 1px solid var(--line); }
     .install-list li::before { counter-increment: st; content: counter(st); width: 32px; height: 32px; border-radius: 99px; display: grid; place-items: center; border: 1px solid var(--line); font-size: 14px; }
@@ -501,14 +502,18 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
     <div class="wrap">
       <div class="grid grid--top fill">
         <div class="span-6">
-          <h2 id="install-h">Install it in Firefox in two minutes</h2>
+          <h2 id="install-h">Install it in two minutes</h2>
+          <h3 class="inst-h">Firefox</h3>
           <ol class="install-list">
-            <li><span>Download the zip file. You can keep it zipped or unzip it.</span></li>
-            <li><span>Open <code>about:debugging</code> and choose This Firefox.</span></li>
-            <li><span>Press Load Temporary Add-on and pick the zip file, or <code>manifest.json</code> in the unzipped folder.</span></li>
-            <li><span>Click the PONG icon and allow access to the two chat sites.</span></li>
+            <li><span><a class="link" href="download/pong-firefox-0.1.0.zip" download>Download for Firefox</a>, then open <code>about:debugging</code> and choose This Firefox.</span></li>
+            <li><span>Press Load Temporary Add-on and pick the zip file. Firefox removes it again when it restarts.</span></li>
           </ol>
-          <p class="t-small muted" style="margin-top:var(--s-5)">Version 0.1 is experimental: try it with harmless messages first, since ChatGPT and Claude can change their sites. Firefox removes temporary add-ons when it restarts; a permanent install needs signing by Mozilla.</p>
+          <h3 class="inst-h">Chrome</h3>
+          <ol class="install-list">
+            <li><span><a class="link" href="download/pong-chrome-0.1.0.zip" download>Download for Chrome</a> and unzip it.</span></li>
+            <li><span>Open <code>chrome://extensions</code>, turn on Developer mode, press Load unpacked and pick the unzipped folder.</span></li>
+          </ol>
+          <p class="t-small muted" style="margin-top:var(--s-5)">Then click the PONG icon, allow access to the two chat sites, pick your chats and press Start. Version 0.1 is experimental: try it with harmless messages first.</p>
         </div>
         <div class="install-art span-6 start-7" data-visual role="img" aria-label="Two stacked chat panels with a message card moving between them">
           <!-- the hairline figure: an isometric line drawing of the relay that answers the pointer -->
@@ -531,6 +536,7 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
           <div class="faq__item"><h3>Does it cost anything?</h3><p>PONG is free and MIT licensed. Your usual ChatGPT and Claude plan limits still apply.</p></div>
           <div class="faq__item"><h3>Where does my text go?</h3><p>Only into the two chats you picked, through their normal message box. PONG has no server.</p></div>
           <div class="faq__item"><h3>What if ChatGPT or Claude change their sites?</h3><p>Typing and reading can break. PONG then stops with a message instead of guessing.</p></div>
+          <div class="faq__item"><h3>Does it work in Chrome?</h3><p>Yes. There is a Firefox version and a Chrome version, with the same popup and the same rules.</p></div>
           <div class="faq__item"><h3>Can I stop a debate halfway?</h3><p>Yes. Press Stop in the popup, or close one of the two tabs.</p></div>
         </div>
       </div>
@@ -544,14 +550,14 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
     <div class="closing__cta close--word">
       <div class="section-head--split">
         <div><h2 id="close-h">Download PONG for Firefox</h2><p class="t-lead">Version 0.1, free under the MIT licence.</p></div>
-        <a class="btn btn--primary" href="download/pong-firefox-0.1.0.zip" download>Download the add-on</a>
+        <a class="btn btn--primary" href="#install">Download the add-on</a>
       </div>
       <p class="close__word" aria-hidden="true">PONG</p>
     </div>
     <div class="closing__links">
       <div class="grid">
         <div class="span-4 stack-4">
-          <p class="footer__lede">A local Firefox add-on that relays answers between one ChatGPT chat and one Claude chat. Made by AltisDank.</p>
+          <p class="footer__lede">A local Firefox and Chrome add-on that relays answers between one ChatGPT chat and one Claude chat. Made by AltisDank.</p>
         </div>
         <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#how">How it works</a></li><li><a href="#features">Features</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Get started</h3><ul><li><a href="#install">Install</a></li><li><a href="#faq">Questions</a></li></ul></div>

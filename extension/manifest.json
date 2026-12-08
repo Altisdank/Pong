@@ -10,22 +10,48 @@
       "strict_min_version": "128.0"
     }
   },
-  "permissions": ["storage", "tabs", "scripting"],
+  "permissions": [
+    "storage",
+    "tabs",
+    "scripting"
+  ],
   "host_permissions": [
     "https://chatgpt.com/*",
     "https://chat.openai.com/*",
     "https://claude.ai/*"
   ],
-  "background": {"scripts": ["shared.js", "license.js", "background.js"]},
+  "background": {
+    "scripts": [
+      "compat.js",
+      "shared.js",
+      "license.js",
+      "background.js"
+    ]
+  },
   "action": {
     "default_title": "PONG · Agent Relay",
     "default_popup": "popup.html",
-    "default_icon": {"48": "icons/icon-48.png", "128": "icons/icon-128.png"}
+    "default_icon": {
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
   },
-  "icons": {"48": "icons/icon-48.png", "128": "icons/icon-128.png"},
-  "content_scripts": [{
-    "matches": ["https://chatgpt.com/*", "https://chat.openai.com/*", "https://claude.ai/*"],
-    "js": ["content.js"],
-    "run_at": "document_idle"
-  }]
+  "icons": {
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://claude.ai/*"
+      ],
+      "js": [
+        "compat.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
 }
