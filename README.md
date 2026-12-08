@@ -10,9 +10,9 @@ Website: https://altisdank.github.io/Pong/
 
 ## Quick start (Firefox)
 
-1. Download `pong-firefox-0.1.0.zip` from the website (or `docs/download/`) and unzip it.
+1. Download `pong-firefox-0.1.0.zip` from the website (or `docs/download/`).
 2. Open `about:debugging` → **This Firefox** → **Load Temporary Add-on**.
-3. Pick `manifest.json` inside the unzipped folder (or `extension/manifest.json` in this repository).
+3. Pick the zip file itself, or unzip it and pick its `manifest.json` (or `extension/manifest.json` in this repository).
 4. Sign in to `chatgpt.com` and `claude.ai` and open an **existing** chat on each (an address with `/c/…` and `/chat/…`; ChatGPT project chats `/g/…/c/…` work too).
 5. Click the PONG icon. If it shows **Grant access**, click it once and reload the two chat tabs.
 6. Choose the two chats, write the shared task, set who starts and the maximum number of replies (4, 6, 8, 12 or 20), and press **Start ping-pong**.
