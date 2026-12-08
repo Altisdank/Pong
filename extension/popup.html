@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>PONG — Agent Relay</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="shared.js" defer></script>
+  <script src="license.js" defer></script>
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark" aria-hidden="true"><b>↗</b><b>↙</b></div><div><strong>PONG<span class="brand-dot">.</span></strong><small>AGENT RELAY / 0.1</small></div></div>
+      <div id="stateBadge" class="state-badge"><span class="state-dot"></span><span id="stateLabel">IDLE</span></div>
+    </header>
+    <div class="rule"></div>
+    <div id="access" class="access" hidden><span>PONG needs access to chatgpt.com and claude.ai to read and write in the two chats.</span><button id="grant" type="button">GRANT ACCESS ↗</button></div>
+    <section class="intro">
+      <div class="eyebrow">01 / CONNECT</div>
+      <h1>Two brains.<br><em>One thread.</em></h1>
+      <p>Pick an existing chat with each AI. Only those two get to talk to each other.</p>
+    </section>
+    <section class="connections" aria-label="Chosen chats">
+      <div class="connection"><div class="connection-head"><span class="number">A</span><label for="chatgpt">CHATGPT</label><span class="online-marker">●</span></div><select id="chatgpt"><option value="">Looking for tabs …</option></select></div>
+      <div class="link-symbol" aria-hidden="true">↕</div>
+      <div class="connection"><div class="connection-head"><span class="number">B</span><label for="claude">CLAUDE</label><span class="online-marker">●</span></div><select id="claude"><option value="">Looking for tabs …</option></select></div>
+      <button class="subtle" id="refresh" type="button">↻ Refresh open tabs</button>
+    </section>
+    <div class="rule faint"></div>
+    <section class="config">
+      <div class="eyebrow">02 / GIVE THEM A SHARED TASK</div>
+      <label for="mission" class="sr-only">Shared task</label>
+      <textarea id="mission" maxlength="4000" spellcheck="true" placeholder="Example: Plan a fast, good-looking website. Review each other’s ideas and agree on one plan."></textarea>
+      <div class="controls">
+        <label class="control">Starts with<select id="startProvider"><option value="chatgpt">ChatGPT</option><option value="claude">Claude</option></select></label>
+        <label class="control">Max replies<select id="maxTurns"><option value="4">4</option><option value="6" selected>6</option><option value="8">8</option><option value="12">12</option><option value="20">20</option></select></label>
+      </div>
+      <div class="efficiency"><span class="eff-icon">✳</span><div><strong>TOKEN SAVER ON</strong><small>Short extracts plus a local working memory. Not a lossless summary.</small></div><label class="budget">REPLY<select id="replyChars"><option value="650">650 characters</option><option value="1100" selected>1,100 characters</option><option value="1800">1,800 characters</option><option value="3000">3,000 characters</option><option value="6000">6,000 characters</option></select></label></div>
+    </section>
+    <div id="trial" class="access" hidden></div>
+    <div id="notice" class="notice" role="alert" aria-live="polite" hidden></div>
+    <div class="actions"><button id="start" type="button" class="start-btn">START PING-PONG <span>↗</span></button><button id="stop" type="button" class="stop-btn" disabled>STOP ■</button></div>
+    <section class="activity" aria-live="polite"><div class="activity-header"><span>LIVE / SESSION</span><span id="counter">0 / 6 REPLIES</span></div><div id="activityBody" class="activity-body"><span class="idle-icon">◎</span> Waiting for a task.</div></section>
+    <footer><span>LOCAL • NO API KEYS • NO TELEMETRY</span><a href="https://github.com/Altisdank/pong-agent-relay" target="_blank" rel="noreferrer" title="Source code on GitHub">GITHUB ↗</a></footer>
+  </div>
+</body>
+</html>

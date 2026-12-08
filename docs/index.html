@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sand" data-buttons="solid" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PONG: a Firefox add-on that lets ChatGPT and Claude debate</title>
+<meta name="description" content="Pick one ChatGPT chat and one Claude chat, give them a shared task, and PONG relays each finished answer between them. Local, open source, no API keys.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PONG: a Firefox add-on that lets ChatGPT and Claude debate">
+<meta property="og:description" content="One shared task, two AI chats, answers relayed one at a time until your limit.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #0a0a0b; --p-surface: #141416; --p-ink: #f4f1ea; --p-muted: #9a958c;
+  --p-accent: #c9a46a; --p-accent-ink: #0a0a0b; --p-action: #f4f1ea; --p-action-ink: #0a0a0b;
+  --p-inv-bg: #f4f1ea; --p-inv-surface: #e8e3d8; --p-inv-ink: #0a0a0b; --p-inv-muted: #5c574e;
+  --p-inv-accent: #8a6a36; --p-inv-accent-ink: #ffffff; --p-inv-action: #0a0a0b; --p-inv-action-ink: #f4f1ea;
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-text: "Outfit", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/marquee-row/moment.js">
+<script>document.documentElement.classList.add('sc-js');setTimeout(()=>document.documentElement.classList.add('sc-safe'),2500)</script>
+<link rel="stylesheet" href="assets/scenes/scenes.css">
+<link rel="stylesheet" href="assets/scenes/letter-physics/scene.css">
+<style>
+/* PONG page CSS: only what sits inside a visual, and the product UI the visuals draw.
+   The product's own colours (the add-on's popup) are tokens here, used nowhere else. */
+:root {
+  --pg-bg: #0e0e0f; --pg-field: #18181a; --pg-well: #0b0b0c; --pg-line: #2e2c29; --pg-line-2: #3d3a35;
+  --pg-ink: #f4f1ea; --pg-soft: #b3ada2; --pg-dim: #8c867c; --pg-gold: #c9a46a; --pg-gold-ink: #0a0a0b;
+  --pg-warn-bg: #432924; --pg-warn-line: #80534a; --pg-warn-ink: #ffd0bf;
+  --pg-sage: #1d1a16; --gold: #c9a46a; --gold-soft: rgb(201 164 106 / .35);
+  --lit: radial-gradient(70% 60% at 20% 0%, rgb(201 164 106 / .28), transparent 70%), radial-gradient(60% 60% at 100% 100%, rgb(244 241 234 / .06), transparent 70%), #1a1815; --ch-bg: #faf9f5; --ch-ink: #1f1e1b; --ch-soft: #6b6962; --ch-line: #e6e3da; --ch-bubble: #efece3;
+}
+::selection { background: var(--p-accent); color: var(--p-accent-ink); }
+html { scrollbar-color: #3a3a3a var(--p-bg); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* the add-on's popup, drawn as live HTML in its real colours */
+.pp { background: var(--pg-bg); color: var(--pg-ink); border-radius: 16px; padding: 20px 22px; font: 400 13px/1.45 var(--font-text);
+      box-shadow: 0 1px 0 rgb(255 255 255 / .04) inset, 0 30px 70px -30px rgb(0 0 0 / .7); text-align: left; }
+.pp__top { display: flex; align-items: center; gap: 10px; }
+.pp__mark { width: 34px; height: 34px; border-radius: 9px; background: var(--pg-gold); color: var(--pg-gold-ink); display: grid; place-items: center; transform: rotate(-6deg); flex: none; }
+.pp__mark svg { width: 20px; height: 20px; }
+.pp__name { font: 600 18px/1 var(--font-display); letter-spacing: -0.03em; }
+.pp__name small { display: block; font: 500 13px/1.2 var(--font-text); letter-spacing: 0; color: var(--pg-dim); margin-top: 3px; }
+.pp__state { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #7a6440; color: var(--pg-gold); border-radius: 99px; padding: 4px 10px; font-size: 13px; font-weight: 500; }
+.pp__state i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pp__rule { height: 1px; background: var(--pg-line); margin: 14px 0; }
+.pp__h { font: 500 26px/1 var(--font-display); letter-spacing: -0.035em; margin: 0 0 12px; }
+.pp__h em { font-style: normal; color: var(--pg-gold); }
+.pp__label { display: block; font-size: 13px; font-weight: 500; color: var(--pg-soft); margin: 0 0 6px; }
+.pp__field { border: 1px solid var(--pg-line-2); background: var(--pg-field); border-radius: 10px; padding: 9px 11px; }
+.pp__field + .pp__field { margin-top: 8px; }
+.pp__select { display: flex; align-items: center; gap: 8px; background: var(--pg-well); border: 1px solid var(--pg-line); border-radius: 6px; padding: 7px 9px; font-size: 13px; white-space: nowrap; overflow: hidden; }
+.pp__select img, .perm img { width: 18px; height: 18px; flex: none; background: #fff; border-radius: 5px; padding: 2px; }
+.pp__select span { overflow: hidden; text-overflow: ellipsis; }
+.pp__select svg { margin-left: auto; flex: none; width: 10px; height: 10px; color: var(--pg-dim); }
+.pp__task { border: 1px solid var(--pg-line-2); background: var(--pg-field); border-radius: 10px; padding: 10px 12px; color: var(--pg-ink); font-size: 13px; line-height: 1.5; margin-top: 12px; }
+.pp__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 10px; }
+.pp__btns { display: flex; gap: 8px; margin-top: 12px; }
+.pp__go { flex: 1; background: var(--pg-gold); color: var(--pg-gold-ink); border-radius: 8px; padding: 11px 14px; font-weight: 600; font-size: 13px; }
+.pp__stop { background: #422b27; color: #ffa795; border: 1px solid #6d4238; border-radius: 8px; padding: 11px 14px; font-weight: 600; font-size: 13px; }
+.pp__log { border: 1px solid var(--pg-line); border-radius: 9px; margin-top: 12px; overflow: hidden; }
+.pp__log-h { display: flex; justify-content: space-between; background: #1a1917; padding: 8px 11px; color: var(--pg-soft); font-size: 13px; }
+.pp__log-b { padding: 8px 11px; color: var(--pg-soft); display: grid; gap: 4px; font-size: 13px; }
+.pp__log-b b { color: var(--pg-gold); font-weight: 500; }
+
+/* the lit ground: warm graphite under one champagne light */
+.hero__art { background: var(--lit); }
+.hero__art > .ly-piece--main { max-width: 420px; }
+.hero__art > .ly-piece--note { left: var(--s-6); bottom: var(--s-6); width: 300px; z-index: 2; }
+.hero__proof { font-size: var(--t-small); color: var(--muted); }
+.rl { background: #fff; color: #16181a; border-radius: 12px; padding: 14px 16px; font: 400 14px/1.4 var(--font-text); box-shadow: 0 0 0 1px rgb(0 0 0 / .07), 0 18px 44px -20px rgb(0 0 0 / .45); }
+.rl__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.rl__head b { font-weight: 600; font-size: 14px; }
+.rl__chip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 99px; font-size: 13px; font-weight: 500; background: #f1e8d8; color: #6e5124; }
+.rl__line { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; color: #3d4247; border-top: 1px solid rgb(0 0 0 / .06); }
+.rl__line i { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; background: #f1e8d8; color: #6e5124; font-style: normal; font-size: 12px; font-weight: 700; }
+.rl__line b { font-weight: 500; color: #16181a; }
+@media (max-width: 1023px) { .hero__art > .ly-piece--note { left: var(--s-4); bottom: var(--s-4); width: 270px; } }
+@media (prefers-reduced-motion: reduce) { .pp__state i { animation: none; } }
+
+/* ---- the Koenigsegg layer: black, warm white, champagne gold; slow cinematic motion ---- */
+.btn--primary { letter-spacing: .01em; }
+.btn--secondary { border-color: rgb(244 241 234 / .35); }
+.nav { background: rgb(10 10 11 / .92); }
+.kx-hero .hero__bg { transform-origin: 62% 55%; }
+.kx-hero { overflow: hidden; }
+.kx-hero h1 { font-size: clamp(40px, 4.4vw, 64px); max-width: 12ch; }
+.kx-hero .hero__lead { max-width: 30rem; }
+.kx-hero .hero__facts dd { color: var(--ink); }
+.kx-hero .hero__facts dt { color: #ecdcbd; }
+@media (max-width: 639px) { .kx-hero .hero__facts { display: none; } }
+.kx-art { position: relative; min-height: 640px; border-radius: var(--r-lg); overflow: hidden; }
+.kx-facts { display: grid; margin: var(--s-5) 0 var(--s-4); }
+.kx-facts > div { padding: var(--s-4) 0; border-top: 1px solid var(--line); }
+.kx-facts dt { color: var(--gold); font-size: 14px; }
+.kx-facts dd { margin: 4px 0 0; }
+.kx-band { position: relative; overflow: hidden; }
+.kx-band__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.kx-band > .wrap { position: relative; z-index: 1; height: 100%; display: flex; align-items: flex-end; }
+.kx-band__box { background: rgb(10 10 11 / .86); border-top: 1px solid var(--gold); padding: var(--s-7); max-width: 628px; }
+.kx-band__box p { margin: var(--s-4) 0 0; max-width: 52ch; }
+.footer.closing { position: relative; overflow: hidden; }
+.kx-close__img { position: absolute; inset: 0; width: 100%; height: 60%; object-fit: cover; opacity: .32; z-index: 0; pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 30%, transparent); mask-image: linear-gradient(#000 30%, transparent); }
+.footer.closing > .wrap { position: relative; z-index: 1; }
+.section-head h2::after, #control-h::after, #session-h::after, #install-h::after, #faq-h::after { content: ""; display: block; width: 64px; height: 1px; margin-top: var(--s-5); background: var(--gold); transform-origin: left; }
+@media (max-width: 639px) { .kx-art { min-height: 440px; } .kx-band__box { padding: var(--s-5); } }
+
+/* load: the hero photograph settles in from a slow zoom, as a car reveal would */
+@media (prefers-reduced-motion: no-preference) {
+  .kx-hero .hero__bg { animation: kx-settle 2.8s cubic-bezier(.16, 1, .3, 1) both; }
+  @keyframes kx-settle { from { transform: scale(1.12); filter: brightness(.35); } to { transform: scale(1); filter: brightness(1); } }
+}
+/* scroll (where the browser supports scroll timelines; elsewhere everything simply stands) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .kx-hero .hero__bg { animation: kx-settle 2.8s cubic-bezier(.16, 1, .3, 1) both, kx-drift linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0 100vh; }
+    @keyframes kx-drift { to { translate: 0 12vh; } }
+    .kx-band__img, .kx-close__img { animation: kx-parallax linear both; animation-timeline: view(); }
+    @keyframes kx-parallax { from { transform: scale(1.18) translateY(-6%); } to { transform: scale(1.18) translateY(6%); } }
+    .section-head h2::after, #control-h::after, #session-h::after, #install-h::after, #faq-h::after { animation: kx-rule linear both; animation-timeline: view(); animation-range: entry 20% cover 35%; }
+    @keyframes kx-rule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .kx-band__box { animation: kx-rise linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
+    @keyframes kx-rise { from { clip-path: inset(100% 0 0 0); translate: 0 40px; } to { clip-path: inset(0 0 0 0); translate: 0 0; } }
+    .kx-art .ly-piece--main { animation: kx-float linear both; animation-timeline: view(); }
+    @keyframes kx-float { from { translate: 0 60px; } to { translate: 0 -30px; } }
+  }
+}
+</style>
+</head>
+<body>
+<!-- type: software
+     deal: hero collage, nav nav-mega, close close-word, footer footer-dark, rhythm surface-pairs, buttons solid, mark wordmark, grounds none
+     palette black, warm white and champagne gold (the brief: Koenigsegg); the add-on uses the same colours
+     effect: the big scene letter-physics (the brief asks for 3D), in #thread
+     moments: marquee-row, the last row of #how -->
+
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top">PONG</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#how">How it works</a></div>
+      <div class="nav__item">
+        <a class="nav__link" href="#features">Features <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">Control</p>
+              <a href="#features">Reply limit<span>Stops after 4 to 20 replies</span></a>
+              <a href="#features">Stop button<span>Ends the session at once</span></a>
+              <a href="#features">Draft guard<span>Never sends over your text</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">Privacy</p>
+              <a href="#features">Runs locally<span>Works inside your own browser</span></a>
+              <a href="#features">Short handovers<span>1,100 characters a reply</span></a>
+            </div>
+            <a class="menu-card span-3 start-10" href="#install">
+              <div class="panel pong-menu-panel"><span class="ic-tile ic-tile--40"><img class="ic ic-40" src="assets/icons/firefox.svg" alt="Firefox" width="39" height="40"></span></div>
+              <span class="t-card">Version 0.1</span>
+              <span class="t-small muted">For Firefox 128 and later</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#install">Install</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="https://github.com/Altisdank/pong-agent-relay">Source code</a>
+      <a class="btn btn--primary" href="download/pong-firefox-0.1.0.zip" download>Download the add-on</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--photo kx-hero" data-enter data-calm="left" data-box="none" data-tone="dark" aria-labelledby="hero-h">
+    <img class="hero__bg" src="img/pong-0.webp" alt="" style="--ly-pos: 62% 50%; --ly-pos-phone: 70% 50%" fetchpriority="high" width="1344" height="752">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__text">
+        <h1 id="hero-h">Firefox add-on for ChatGPT and Claude debates</h1>
+        <p class="hero__lead">Pick a ChatGPT chat and a Claude chat, give them one task, and PONG passes each finished answer across until your limit of 4 to 20 replies.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="download/pong-firefox-0.1.0.zip" download>Download the add-on</a><a class="btn btn--secondary" href="#how">See how it works</a></div>
+      </div>
+      <dl class="hero__facts">
+        <div><dt>Browser</dt><dd>Firefox 128 and later</dd></div>
+        <div><dt>Replies</dt><dd>4 to 20 a session</dd></div>
+        <div><dt>Keys</dt><dd>No API keys needed</dd></div>
+        <div><dt>Licence</dt><dd>Free, MIT</dd></div>
+      </dl>
+    </div></div>
+  </section>
+
+  <section class="section" id="control" style="--hm: 2" aria-labelledby="control-h">
+    <div class="wrap">
+      <div class="grid grid--top fill">
+        <div class="span-5 stack-4">
+          <h2 id="control-h">The popup is your control room</h2>
+          <p>Choose the two chats, write the task, set who starts and how many replies they get. The card shows each handover as it happens.</p>
+          <dl class="kx-facts">
+            <div><dt>Next to answer</dt><dd>The chat PONG is waiting on, shown live</dd></div>
+            <div><dt>Characters sent</dt><dd>The size of each handover, and if it was cut</dd></div>
+            <div><dt>Replies left</dt><dd>Counts down to your limit, then stops</dd></div>
+          </dl>
+          <a class="link" href="#session">See a session</a>
+        </div>
+      <div class="hero__art kx-art span-6 start-7" role="img" aria-label="The PONG popup with a ChatGPT chat and a Claude chat selected, a shared task and the session running, beside a card showing message 3 sent to Claude">
+        <div class="ly-piece ly-piece--main pp" aria-hidden="true">
+          <div class="pp__top">
+            <span class="pp__mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15 13 6M7.5 6H13v5.5"/><path d="M20 9l-9 9M16.5 18H11v-5.5"/></svg></span>
+            <span class="pp__name">PONG<small>Agent relay 0.1</small></span>
+            <span class="pp__state"><i></i>Running</span>
+          </div>
+          <div class="pp__rule"></div>
+          <p class="pp__h">Two brains.<br><em>One thread.</em></p>
+          <div class="pp__field"><span class="pp__label">ChatGPT</span><span class="pp__select"><img src="assets/icons/openai.svg" alt=""><span>Bakery website plan</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></div>
+          <div class="pp__field"><span class="pp__label">Claude</span><span class="pp__select"><img src="assets/icons/claude.svg" alt=""><span>Bakery website plan</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></div>
+          <div class="pp__task">Plan a one-page site for a small bakery. Challenge each other’s ideas and agree on one layout we can build this week.</div>
+          <div class="pp__row"><span class="pp__select">Starts with ChatGPT</span><span class="pp__select">Max 6 replies</span></div>
+          <div class="pp__btns"><span class="pp__go">Start ping-pong</span><span class="pp__stop">Stop</span></div>
+          <div class="pp__log"><div class="pp__log-h"><span>Live session</span><span class="num">3 of 6 replies</span></div>
+            <div class="pp__log-b"><span><b>ChatGPT to Claude</b>, 1,100 characters</span><span>Claude to ChatGPT, 842 characters</span></div></div>
+        </div>
+        <div class="ly-piece ly-piece--note rl" aria-hidden="true" data-ly-steps="700">
+          <div class="rl__head"><b>Message 3 to Claude</b><span class="rl__chip" data-step data-step-at="3">Sent</span></div>
+          <div class="rl__line" data-step><i>✓</i><span>ChatGPT <b>finished</b> its answer</span></div>
+          <div class="rl__line" data-step><i>✓</i><span>Cut to <b>1,100 characters</b>, start and end kept</span></div>
+          <div class="rl__line" data-step><i>✓</i><span>Typed into the <b>Claude tab</b></span></div>
+        </div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    /* the session window: the log of handovers beside the Claude tab that received the newest one */
+    .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+    .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+    .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+    .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+    .sl { font: 400 14px/1.4 var(--font-text); color: var(--u-ink); }
+    .sl__bar { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 18px; border-bottom: 1px solid var(--u-line); }
+    .sl__bar b { font-weight: 600; }
+    .sl__bar span { margin-left: auto; color: var(--u-muted); font-size: 13px; }
+    .sl__row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--u-line); }
+    .sl__row.is-on { background: var(--u-fill); }
+    .sl__pair { position: relative; width: 28px; height: 28px; }
+    .sl__pair img { position: absolute; width: 18px; height: 18px; border-radius: 5px; background: #fff; padding: 2px; box-shadow: 0 0 0 1px var(--u-border); }
+    .sl__pair img:first-child { left: 0; top: 0; } .sl__pair img:last-child { right: 0; bottom: 0; }
+    .sl__who { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sl__sub { display: block; color: var(--u-muted); font-size: 13px; }
+    .sl__st { font-size: 13px; font-weight: 500; padding: 2px 8px; border-radius: 99px; background: var(--u-fill-2); color: var(--u-muted); white-space: nowrap; }
+    .sl__st--live { background: #f1e8d8; color: #6e5124; }
+    .ct { background: var(--ch-bg); color: var(--ch-ink); font: 400 14px/1.55 var(--font-text); height: 100%; }
+    .ct__bar { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 22px; border-bottom: 1px solid var(--ch-line); }
+    .ct__bar img { width: 20px; height: 20px; }
+    .ct__bar b { font-weight: 500; }
+    .ct__body { padding: 22px; display: grid; gap: 16px; }
+    .ct__in { justify-self: end; max-width: 88%; background: var(--ch-bubble); border-radius: 14px; padding: 12px 14px; font-size: 13px; color: #3b3a35; }
+    .ct__in b { color: var(--ch-ink); font-weight: 500; }
+    .ct__out { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; }
+    .ct__out img { width: 22px; height: 22px; margin-top: 2px; }
+    .ct__out p { margin: 0 0 10px; }
+    .ct__out ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+    .ct__typing { display: inline-flex; gap: 4px; }
+    @media (max-width: 1023px) {
+      .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+      .app > .app__pane--list { max-height: 252px; }
+      .app > .app__pane--list::after { display: none; }
+      .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+    }
+    @media (max-width: 639px) {
+      .app.ui { grid-template-rows: minmax(0, 1fr); }
+      .app > .app__pane--list { display: none; }
+      .app > .app__pane + .app__pane { border-top: 0; }
+    }
+  </style>
+  <section class="section" id="session" aria-labelledby="session-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <h2 id="session-h" class="span-5">One answer at a time, in your own chats</h2>
+        <p class="span-6 start-7 muted">The session log lists each handover and its size. The Claude tab shows what arrived: the task, a short working memory and ChatGPT’s newest answer. <a class="link" href="#features">See the limits</a></p>
+      </div>
+      <div class="ui app fill" role="img" aria-label="A PONG session: the log of six handovers between ChatGPT and Claude, beside the Claude chat showing message 4 from ChatGPT and Claude's reply" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="sl">
+            <div class="sl__bar"><b>Session log</b><span class="num">4 of 6 replies</span></div>
+            <div class="sl__row is-on"><span class="sl__pair"><img src="assets/icons/openai.svg" alt=""><img src="assets/icons/claude.svg" alt=""></span><span><span class="sl__who">ChatGPT to Claude</span><span class="sl__sub">Message 4, 1,100 characters, cut</span></span><span class="sl__st sl__st--live">Waiting</span></div>
+            <div class="sl__row"><span class="sl__pair"><img src="assets/icons/claude.svg" alt=""><img src="assets/icons/openai.svg" alt=""></span><span><span class="sl__who">Claude to ChatGPT</span><span class="sl__sub">Message 3, 842 characters</span></span><span class="sl__st">Sent</span></div>
+            <div class="sl__row"><span class="sl__pair"><img src="assets/icons/openai.svg" alt=""><img src="assets/icons/claude.svg" alt=""></span><span><span class="sl__who">ChatGPT to Claude</span><span class="sl__sub">Message 2, 1,100 characters, cut</span></span><span class="sl__st">Sent</span></div>
+            <div class="sl__row"><span class="sl__pair"><img src="assets/icons/claude.svg" alt=""><img src="assets/icons/openai.svg" alt=""></span><span><span class="sl__who">Claude to ChatGPT</span><span class="sl__sub">Message 1, 967 characters</span></span><span class="sl__st">Sent</span></div>
+            <div class="sl__row"><span class="sl__pair"><img src="assets/icons/openai.svg" alt=""><img src="assets/icons/claude.svg" alt=""></span><span><span class="sl__who">Task sent to ChatGPT</span><span class="sl__sub">Starts the session, 214 characters</span></span><span class="sl__st">Sent</span></div>
+            <div class="sl__row"><span class="sl__pair"><img src="assets/icons/openai.svg" alt=""><img src="assets/icons/claude.svg" alt=""></span><span><span class="sl__who">Session started</span><span class="sl__sub">Bakery website plan, max 6 replies</span></span><span class="sl__st">21:04</span></div>
+            <div class="sl__row"><span class="sl__pair"><img src="assets/icons/claude.svg" alt=""><img src="assets/icons/openai.svg" alt=""></span><span><span class="sl__who">Earlier session</span><span class="sl__sub">Stopped by you after 4 replies</span></span><span class="sl__st">Stopped</span></div>
+            <div class="sl__row"><span class="sl__pair"><img src="assets/icons/openai.svg" alt=""><img src="assets/icons/claude.svg" alt=""></span><span><span class="sl__who">Earlier session</span><span class="sl__sub">Reached its limit of 8 replies</span></span><span class="sl__st">Done</span></div>
+            <div class="sl__row"><span class="sl__pair"><img src="assets/icons/claude.svg" alt=""><img src="assets/icons/openai.svg" alt=""></span><span><span class="sl__who">Earlier session</span><span class="sl__sub">A tab closed, session ended</span></span><span class="sl__st">Ended</span></div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open">
+          <div class="ct">
+            <div class="ct__bar"><img src="assets/icons/claude.svg" alt=""><b>Bakery website plan</b></div>
+            <div class="ct__body">
+              <div class="ct__in"><b>PONG message 4, ChatGPT to Claude.</b> Shared task: plan a one-page site for a small bakery. Working memory: we agreed on a photo-first hero; next step is the order section. New answer from ChatGPT: put opening hours beside the hero and keep ordering to one form with pickup times in 15-minute slots.</div>
+              <div class="ct__out"><img src="assets/icons/claude.svg" alt=""><div>
+                <p>Hours beside the hero works. One weak spot: 15-minute slots look empty on a quiet Monday. I would offer 30-minute slots and show only the next two days.</p>
+                <ul><li>Hero: today’s bread, hours, one order button</li><li>Order form: five fields, pickup slot last</li><li>Next step for ChatGPT: write the form’s error messages</li></ul>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    /* three steps, each card's panel on the lit sage ground holding one piece of the popup */
+    #how .panel { --p-h: 236px; background: var(--lit); }
+    #how .stage > .at-rise { --ax: 24px; --ay: 28px; --fit-max: 320px; }
+    #how .pp { padding: 16px; border-radius: 12px; }
+    .steps-row { margin-top: var(--s-7); }
+    @media (max-width: 639px) { #how .panel { display: none; } }
+  </style>
+  <section class="section" id="how" style="--hm: 2" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="how-h">Start a debate in 3 steps</h2>
+      </div>
+      <div class="grid">
+        <article class="card card--row span-4">
+          <span class="step-num">1</span>
+          <h3>Open two chats</h3>
+          <p>One existing ChatGPT chat and one Claude chat, each in its own Firefox tab.</p>
+          <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit">
+            <div class="pp" aria-hidden="true">
+              <div class="pp__field"><span class="pp__label">ChatGPT</span><span class="pp__select"><img src="assets/icons/openai.svg" alt=""><span>Thesis outline, chapter 2</span></span></div>
+              <div class="pp__field"><span class="pp__label">Claude</span><span class="pp__select"><img src="assets/icons/claude.svg" alt=""><span>Thesis outline, chapter 2</span></span></div>
+            </div>
+          </div></div></div>
+        </article>
+        <article class="card card--row span-4">
+          <span class="step-num">2</span>
+          <h3>Write the shared task</h3>
+          <p>Up to 4,000 characters, who starts, and a limit of 4 to 20 replies.</p>
+          <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit">
+            <div class="pp" aria-hidden="true">
+              <div class="pp__task" style="margin-top:0">Review my chapter 2 outline. One of you proposes a structure, the other finds the weak spots.</div>
+              <div class="pp__row"><span class="pp__select">Starts with Claude</span><span class="pp__select">Max 8 replies</span></div>
+            </div>
+          </div></div></div>
+        </article>
+        <article class="card card--row span-4">
+          <span class="step-num">3</span>
+          <h3>Press start, stop any time</h3>
+          <p>PONG waits for each answer to finish, then types it into the other chat.</p>
+          <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit">
+            <div class="pp" aria-hidden="true">
+              <div class="pp__btns" style="margin-top:0"><span class="pp__go">Start ping-pong</span><span class="pp__stop">Stop</span></div>
+              <div class="pp__log"><div class="pp__log-h"><span>Live session</span><span class="num">2 of 8 replies</span></div>
+                <div class="pp__log-b"><span><b>Claude to ChatGPT</b>, 1,024 characters</span><span>Waiting for ChatGPT</span></div></div>
+            </div>
+          </div></div></div>
+        </article>
+      </div>
+      <div class="steps-row" data-moment="marquee-row" data-moment-opts='{"speed": 32}' aria-label="Things people give the two chats">
+        <ul class="mo-mq__track"><li>Code reviews</li><li>Thesis outlines</li><li>Business plans</li><li>Bug hunts</li><li>Product names</li><li>Study schedules</li><li>Landing page copy</li><li>Trip plans</li><li>Pricing ideas</li><li>Cover letters</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sc" id="thread" data-big-scene="letter-physics" data-big-scene-opts='{"hold": 1}' style="--h: 1" aria-labelledby="lp-h">
+    <div class="sc__stage">
+      <div class="lp__bg" aria-hidden="true"><img src="img/pong-2.webp" alt="" width="1344" height="752" loading="lazy"></div>
+      <h2 class="lp__a" id="lp-h">Two AIs. One thread.</h2>
+      <p class="lp__b">You decide when the debate stops.</p>
+    </div>
+  </section>
+
+  <style>
+    /* four limits, each card's panel on the lit ground holding the piece of UI that shows it */
+    #features .panel { --p-h: 300px; background: var(--lit); }
+    #features .stage > .at-rise { --ax: 20px; --ay: 24px; --fit-max: 262px; }
+    #features .card p { min-height: 4.5em; }
+    @media (min-width: 1024px) and (max-width: 1279px) { .feat4 > .card { grid-column: span 6; } #features .panel { --p-h: 200px; } }
+    #features .pp { padding: 16px; border-radius: 12px; }
+    .bud { display: grid; gap: 10px; }
+    .bud__bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: var(--pg-well); }
+    .bud__bar i:first-child { width: 62%; background: var(--pg-gold); } .bud__bar i:last-child { width: 31%; background: #6e5a3a; }
+    .bud__keys { display: flex; justify-content: space-between; color: var(--pg-soft); }
+    .bud__cut { color: var(--pg-dim); font-family: var(--font-mono); font-size: 13px; }
+    .perm { display: grid; gap: 6px; }
+    .perm span { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 6px; background: var(--pg-well); border: 1px solid var(--pg-line); }
+    .perm em { margin-left: auto; font-style: normal; color: var(--pg-gold); }
+    .perm .no em { color: #ffa795; }
+    .warn { background: var(--pg-warn-bg); border: 1px solid var(--pg-warn-line); color: var(--pg-warn-ink); border-radius: 8px; padding: 9px 11px; margin-top: 10px; }
+    @media (max-width: 639px) { #features .panel { --p-h: 150px; } #features .card p { min-height: 0; } }
+  </style>
+  <section class="section ground-surface" id="features" style="--hm: 2" aria-labelledby="features-h">
+    <div class="wrap">
+        <div class="section-head">
+          <h2 id="features-h">Built to stay in your control. <span class="muted">Four limits ship switched on.</span></h2>
+        </div>
+        <div class="grid feat4">
+          <article class="card card--row card--open span-3">
+            <h3>Sends only the newest answer</h3>
+            <p>Each handover carries 1,100 characters of the reply and about 550 of working memory, never the whole chat.</p>
+            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit">
+              <div class="pp bud" aria-hidden="true">
+                <div class="bud__bar"><i></i><i></i></div>
+                <div class="bud__keys"><span class="num">Reply 1,100</span><span class="num">Memory 550</span></div>
+                <div class="bud__cut">Start the hero with today’s bread … middle cut to save tokens … next step: write the form errors.</div>
+              </div>
+            </div></div></div>
+          </article>
+          <article class="card card--row card--open span-3">
+            <h3>Stops on its own</h3>
+            <p>A closed tab, a switched chat or five minutes without a finished answer ends the session.</p>
+            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit">
+              <div class="pp" aria-hidden="true">
+                <div class="pp__log" style="margin-top:0"><div class="pp__log-h"><span>Live session</span><span>Stopped</span></div>
+                  <div class="pp__log-b"><span><b>A linked tab was closed.</b></span><span>Claude to ChatGPT, 790 characters</span><span>ChatGPT to Claude, 1,100 characters</span></div></div>
+              </div>
+            </div></div></div>
+          </article>
+        <article class="card card--row card--open span-3">
+          <h3>Stays on your computer</h3>
+          <p>No server, no API keys, no telemetry. It only reads and types in chats you are signed in to.</p>
+          <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit">
+            <div class="pp perm" aria-hidden="true">
+              <span><img src="assets/icons/openai.svg" alt="">chatgpt.com<em>Allowed</em></span>
+              <span><img src="assets/icons/claude.svg" alt="">claude.ai<em>Allowed</em></span>
+              <span class="no">Every other site<em>No access</em></span>
+            </div>
+          </div></div></div>
+        </article>
+        <article class="card card--row card--open span-3">
+          <h3>Leaves your drafts alone</h3>
+          <p>If a chat box already holds text you typed, PONG stops rather than send over it.</p>
+          <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit">
+            <div class="pp" aria-hidden="true">
+              <div class="pp__task" style="margin-top:0">Quick question before you go on: can the menu…</div>
+              <div class="warn">The message box already holds a draft. Clear it, then press start again.</div>
+            </div>
+          </div></div></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section kx-band" id="speed" aria-labelledby="speed-h">
+    <img class="layer kx-band__img" src="img/pong-3.webp" alt="" aria-hidden="true" width="1344" height="752" loading="lazy">
+    <div class="wrap">
+      <div class="kx-band__box">
+        <h2 id="speed-h">Passed on about three seconds after each answer ends</h2>
+        <p>PONG waits until the text has stopped changing for three seconds, then types it into the other chat. Five minutes without an answer stops the session.</p>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .install-list { counter-reset: st; display: grid; margin: var(--s-6) 0 0; padding: 0; list-style: none; }
+    .install-list li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--s-4); padding: var(--s-4) 0; border-bottom: 1px solid var(--line); }
+    .install-list li::before { counter-increment: st; content: counter(st); width: 32px; height: 32px; border-radius: 99px; display: grid; place-items: center; border: 1px solid var(--line); font-size: 14px; }
+    .install-list code { font-family: var(--font-mono); font-size: 14px; color: var(--accent); }
+    .install-art { min-height: 460px; border-radius: var(--r-lg); overflow: hidden; background: var(--pg-sage); position: relative; }
+    .install-art iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    @media (max-width: 639px) { .install-art { min-height: 300px; } }
+  </style>
+  <section class="section" id="install" style="--hm: 2" aria-labelledby="install-h">
+    <div class="wrap">
+      <div class="grid grid--top fill">
+        <div class="span-6">
+          <h2 id="install-h">Install it in Firefox in two minutes</h2>
+          <ol class="install-list">
+            <li><span>Download the zip file and keep it somewhere you can find.</span></li>
+            <li><span>Open <code>about:debugging</code> and choose This Firefox.</span></li>
+            <li><span>Press Load Temporary Add-on and pick <code>manifest.json</code> inside the zip.</span></li>
+            <li><span>Click the PONG icon and allow access to the two chat sites.</span></li>
+          </ol>
+          <p class="t-small muted" style="margin-top:var(--s-5)">Firefox removes temporary add-ons when it restarts. A permanent install needs signing by Mozilla.</p>
+        </div>
+        <div class="install-art span-6 start-7" data-visual role="img" aria-label="Two stacked chat panels with a message card moving between them">
+          <!-- the hairline figure: an isometric line drawing of the relay that answers the pointer -->
+          <iframe src="relay-figure.html?theme=dark" title="The relay, drawn as a line figure that follows your pointer" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" style="--hm: 2" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid grid--top fill">
+        <div class="span-5 stack-4">
+          <h2 id="faq-h">Questions</h2>
+          <p class="muted">Something missing? Open an issue on GitHub.</p>
+          <a class="link" href="https://github.com/Altisdank/pong-agent-relay/issues">Ask on GitHub</a>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Do I need API keys?</h3><p>No. PONG works in the ChatGPT and Claude tabs you are already signed in to.</p></div>
+          <div class="faq__item"><h3>Does it cost anything?</h3><p>PONG is free and MIT licensed. Your usual ChatGPT and Claude plan limits still apply.</p></div>
+          <div class="faq__item"><h3>Where does my text go?</h3><p>Only into the two chats you picked, through their normal message box. PONG has no server.</p></div>
+          <div class="faq__item"><h3>What if ChatGPT or Claude change their sites?</h3><p>Typing and reading can break. PONG then stops with a message instead of guessing.</p></div>
+          <div class="faq__item"><h3>Can I stop a debate halfway?</h3><p>Yes. Press Stop in the popup, or close one of the two tabs.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <img class="kx-close__img" src="img/pong-1.webp" alt="" aria-hidden="true" width="1344" height="752" loading="lazy">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">Download PONG for Firefox</h2><p class="t-lead">Version 0.1, free under the MIT licence.</p></div>
+        <a class="btn btn--primary" href="download/pong-firefox-0.1.0.zip" download>Download the add-on</a>
+      </div>
+      <p class="close__word" aria-hidden="true">PONG</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <p class="footer__lede">A local Firefox add-on that relays answers between one ChatGPT chat and one Claude chat. Made by AltisDank.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#how">How it works</a></li><li><a href="#features">Features</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Get started</h3><ul><li><a href="#install">Install</a></li><li><a href="#faq">Questions</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Source</h3><ul><li><a href="https://github.com/Altisdank/pong-agent-relay">GitHub</a></li><li><a href="https://github.com/Altisdank/pong-agent-relay/blob/main/LICENSE">Licence</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="https://github.com/Altisdank/pong-agent-relay/issues">Report a problem</a></li><li><a href="https://github.com/Altisdank/pong-agent-relay/blob/main/SECURITY.md">Security</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 AltisDank. Not affiliated with OpenAI, Anthropic or Mozilla.</span>
+        <div class="socials"></div>
+        <span>Product names and logos are trademarks of their owners.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script type="module" src="assets/scenes/scenes.js"></script>
+</body>
+</html>

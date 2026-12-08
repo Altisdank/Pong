@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "PONG — Agent Relay",
+  "description": "Connect one ChatGPT chat with one Claude chat and let them debate. Local, token-light and fully under your control.",
+  "version": "0.1.0",
+  "author": "AltisDank",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "pong-agent-relay@altisdank.github.io",
+      "strict_min_version": "128.0"
+    }
+  },
+  "permissions": ["storage", "tabs", "scripting"],
+  "host_permissions": [
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*",
+    "https://claude.ai/*"
+  ],
+  "background": {"scripts": ["shared.js", "license.js", "background.js"]},
+  "action": {
+    "default_title": "PONG · Agent Relay",
+    "default_popup": "popup.html",
+    "default_icon": {"48": "icons/icon-48.png", "128": "icons/icon-128.png"}
+  },
+  "icons": {"48": "icons/icon-48.png", "128": "icons/icon-128.png"},
+  "content_scripts": [{
+    "matches": ["https://chatgpt.com/*", "https://chat.openai.com/*", "https://claude.ai/*"],
+    "js": ["content.js"],
+    "run_at": "document_idle"
+  }]
+}
