@@ -1,12 +1,14 @@
 # PONG — Agent Relay
 
-**Two AIs. One thread. You decide when it stops.**
+**Two to four AIs. One thread. You decide when it stops.**
+
+Supported: ChatGPT, Claude, Gemini, DeepSeek, Grok, Mistral, Perplexity, Copilot. Pick AI 1 to AI 4 in the popup; they answer in turn (a "square" of four works). ChatGPT and Claude are the most tested; the other adapters are experimental.
 
 PONG is an experimental, local Firefox and Chrome add-on that passes answers back and forth between **one ChatGPT conversation** and **one Claude conversation** that you choose. No API keys, no backend, no telemetry. Made by **AltisDank**.
 
 Website: https://altisdank.github.io/Pong/
 
-> **Status: 0.1.0, proof of concept.** The code is tested automatically, but typing into and reading from the live, signed-in ChatGPT and Claude sites can only be checked by hand in Firefox. Both sites change and can break the automation. Try it with harmless messages first.
+> **Status: 0.1.0, proof of concept.** The code is tested automatically, but typing into and reading from the live, signed-in AI sites can only be checked by hand in Firefox. The sites change and can break the automation. Try it with harmless messages first.
 
 ## Quick start (Chrome)
 
@@ -36,7 +38,7 @@ A temporary add-on is removed when Firefox restarts. A permanent install needs s
 ## Privacy and limits
 
 - Text goes only into the two chats you picked, through their normal message box, after you press Start. No server, no API keys, no tracking.
-- PONG is not an official integration. Your usual ChatGPT and Claude plan limits and terms still apply.
+- PONG is not an official integration. Your usual plan limits and terms still apply.
 - Never send passwords or confidential data between the two providers.
 
 ## Build and test

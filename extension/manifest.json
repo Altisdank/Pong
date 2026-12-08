@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "PONG — Agent Relay",
-  "description": "Connect one ChatGPT chat with one Claude chat and let them debate. Local, token-light and fully under your control.",
+  "description": "Let two to four AI chats (ChatGPT, Claude, Gemini, DeepSeek and more) debate a shared task. Local, token-light and fully under your control.",
   "version": "0.1.0",
   "author": "AltisDank",
   "browser_specific_settings": {
@@ -18,7 +18,14 @@
   "host_permissions": [
     "https://chatgpt.com/*",
     "https://chat.openai.com/*",
-    "https://claude.ai/*"
+    "https://claude.ai/*",
+    "https://gemini.google.com/*",
+    "https://chat.deepseek.com/*",
+    "https://grok.com/*",
+    "https://chat.mistral.ai/*",
+    "https://www.perplexity.ai/*",
+    "https://perplexity.ai/*",
+    "https://copilot.microsoft.com/*"
   ],
   "background": {
     "scripts": [
@@ -45,7 +52,14 @@
       "matches": [
         "https://chatgpt.com/*",
         "https://chat.openai.com/*",
-        "https://claude.ai/*"
+        "https://claude.ai/*",
+        "https://gemini.google.com/*",
+        "https://chat.deepseek.com/*",
+        "https://grok.com/*",
+        "https://chat.mistral.ai/*",
+        "https://www.perplexity.ai/*",
+        "https://perplexity.ai/*",
+        "https://copilot.microsoft.com/*"
       ],
       "js": [
         "compat.js",

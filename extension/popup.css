@@ -29,8 +29,11 @@ button:disabled { cursor: not-allowed; }
 .banner { display: grid; gap: 8px; border: 1px solid #7a6440; background: #1d1a16; border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; color: var(--ink); }
 .banner button { justify-self: start; background: var(--gold); color: var(--gold-ink); border: 0; border-radius: 7px; padding: 7px 12px; font-weight: 600; }
 .field { border: 1px solid var(--line-2); background: var(--field); border-radius: 10px; padding: 9px 11px; }
-.field + .field { margin-top: 8px; }
+.field + .field { margin-top: 6px; }
+.field { padding: 7px 10px; }
 .field label { display: flex; align-items: center; gap: 7px; font-weight: 500; color: var(--soft); margin-bottom: 6px; }
+.field--opt { border-style: dashed; }
+.field label span { color: var(--dim); font-weight: 400; margin-left: 4px; }
 .field label img { width: 16px; height: 16px; background: #fff; border-radius: 4px; padding: 2px; }
 select { width: 100%; background: var(--well); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; min-height: 34px; outline: none; }
 .subtle { display: block; margin: 8px 0 0 auto; border: 0; background: none; color: var(--dim); padding: 2px 0; }

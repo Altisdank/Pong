@@ -1,4 +1,4 @@
-/* PONG: page adapter. Best-effort support for the normal ChatGPT/Claude web interfaces. */
+/* PONG: page adapter. Best-effort support for the normal web interfaces of ChatGPT, Claude, Gemini, DeepSeek, Grok, Mistral, Perplexity and Copilot. */
 (() => {
   'use strict';
   // Guard: the background may inject this script on demand into tabs that were
@@ -6,10 +6,58 @@
   if (window.__pongContentLoaded) return;
   window.__pongContentLoaded = true;
 
-  const hostname = location.hostname;
-  const provider = hostname === 'claude.ai' ? 'claude' :
-    ['chatgpt.com', 'chat.openai.com'].includes(hostname) ? 'chatgpt' : null;
+  // Where each supported site keeps its message box, its send button, its answers and its stop button.
+  // Sites change often: each list is tried in order, and the generic entries at the end are the fallback.
+  const SITES = {
+    chatgpt: { hosts: ['chatgpt.com', 'chat.openai.com'],
+      answer: ['[data-message-author-role="assistant"] .markdown', '[data-message-author-role="assistant"]'],
+      composer: ['#prompt-textarea[contenteditable="true"]', '#prompt-textarea', '[data-testid="composer-input"] [contenteditable="true"]', 'form .ProseMirror[contenteditable="true"]'],
+      send: ['button[data-testid="send-button"]', 'button[data-testid="composer-send-button"]', 'button#composer-submit-button', 'button[aria-label="Send prompt"]'],
+      stop: ['button[data-testid="stop-button"]', 'button[aria-label="Stop streaming"]', '.result-streaming'] },
+    claude: { hosts: ['claude.ai'],
+      answer: ['[data-testid="assistant-message"] .markdown', '[data-testid="assistant-message"]', 'div[data-is-streaming] .font-claude-response', '.font-claude-response', '.font-claude-message', 'div[data-is-streaming]'],
+      composer: ['[data-testid="chat-input"][contenteditable="true"]', '[data-testid="chat-input"] [contenteditable="true"]', 'fieldset .ProseMirror[contenteditable="true"]', '.ProseMirror[contenteditable="true"]'],
+      send: ['button[aria-label="Send message"]', 'button[aria-label="Send Message"]', 'button[data-testid="send-button"]'],
+      stop: ['button[aria-label="Stop response"]', 'button[aria-label="Stop Response"]', '[data-is-streaming="true"]'] },
+    gemini: { hosts: ['gemini.google.com'],
+      answer: ['model-response message-content .markdown', 'model-response message-content', 'model-response', '.model-response-text'],
+      composer: ['rich-textarea .ql-editor[contenteditable="true"]', '.ql-editor[contenteditable="true"]', 'div[contenteditable="true"][role="textbox"]'],
+      send: ['button.send-button', 'button[aria-label="Send message"]', 'button[aria-label*="Send"]'],
+      stop: ['button[aria-label="Stop response"]', 'button.send-button.stop', 'mat-icon[fonticon="stop"]'] },
+    deepseek: { hosts: ['chat.deepseek.com'],
+      answer: ['.ds-markdown', '[class*="markdown"]'],
+      composer: ['textarea#chat-input', 'textarea[placeholder]', 'textarea'],
+      send: ['div[role="button"][aria-disabled="false"]:has(svg)', 'button[type="submit"]'],
+      stop: [] },
+    grok: { hosts: ['grok.com'],
+      answer: ['.message-bubble:not(.bg-surface-l1) .response-content-markdown', '.response-content-markdown', '.message-bubble .prose'],
+      composer: ['textarea[aria-label*="Grok"]', 'div[contenteditable="true"].ProseMirror', 'textarea'],
+      send: ['button[type="submit"]', 'button[aria-label="Submit"]'],
+      stop: ['button[aria-label="Stop model response"]', 'button[aria-label*="Stop"]'] },
+    mistral: { hosts: ['chat.mistral.ai'],
+      answer: ['[data-message-author-role="assistant"] .prose', '[data-message-author-role="assistant"]', '.prose'],
+      composer: ['div[contenteditable="true"].ProseMirror', 'textarea'],
+      send: ['button[aria-label="Send question"]', 'button[type="submit"]'],
+      stop: ['button[aria-label*="Stop"]'] },
+    perplexity: { hosts: ['www.perplexity.ai', 'perplexity.ai'],
+      answer: ['[id^="markdown-content"]', '.prose'],
+      composer: ['#ask-input', 'div[contenteditable="true"][role="textbox"]', 'textarea'],
+      send: ['button[aria-label="Submit"]', 'button[data-testid="submit-button"]', 'button[type="submit"]'],
+      stop: ['button[aria-label="Stop generating response"]', 'button[aria-label*="Stop"]'] },
+    copilot: { hosts: ['copilot.microsoft.com'],
+      answer: ['[data-content="ai-message"]', '[data-testid="ai-message"]'],
+      composer: ['textarea#userInput', 'textarea[placeholder]', 'textarea'],
+      send: ['button[aria-label="Submit message"]', 'button[type="submit"]'],
+      stop: ['button[aria-label="Interrupt message"]', 'button[aria-label*="Stop"]'] },
+  };
+  const GENERIC = {
+    composer: ['div[contenteditable="true"][role="textbox"]', 'div[contenteditable="true"]', 'textarea'],
+    send: ['button[aria-label*="Send" i]', 'button[aria-label*="Submit" i]', 'button[type="submit"]'],
+    stop: [],   // no generic stop selector: a wrong match would make PONG wait forever; the 3 s stable-text rule covers it
+  };
+  const provider = Object.keys(SITES).find(k => SITES[k].hosts.includes(location.hostname));
   if (!provider) return;
+  const SITE = SITES[provider];
 
   const STABLE_MS = 3000;       // text must be unchanged this long before it counts as finished
   const TIMEOUT_MS = 300000;    // five minutes without a finished answer stops the session
@@ -25,20 +73,9 @@
     .replace(/\r\n?/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 
   function assistantNodes() {
-    const selectors = provider === 'chatgpt' ? [
-      '[data-message-author-role="assistant"] .markdown',
-      '[data-message-author-role="assistant"]'
-    ] : [
-      '[data-testid="assistant-message"] .markdown',
-      '[data-testid="assistant-message"]',
-      'div[data-is-streaming] .font-claude-response',
-      '.font-claude-response',
-      '.font-claude-message',
-      'div[data-is-streaming]',
-      '[data-testid="assistant-response"]'
-    ];
+    const selectors = SITE.answer;
     for (const selector of selectors) {
-      const els = [...document.querySelectorAll(selector)].filter(visible)
+      const els = all(selector).filter(visible)
         // drop nested matches so one answer is counted once
         .filter((el, _, all) => !all.some(o => o !== el && o.contains(el)));
       if (els.length) return els;
@@ -49,35 +86,15 @@
     const nodes = assistantNodes();
     return { count: nodes.length, text: nodes.length ? readable(nodes[nodes.length - 1]) : '' };
   }
+  // querySelectorAll that skips a selector the browser cannot parse instead of throwing
+  const all = (sel) => { try { return [...document.querySelectorAll(sel)]; } catch { return []; } };
   function generating() {
-    if (document.querySelector([
-      'button[data-testid="stop-button"]',
-      'button[aria-label="Stop generating"]',
-      'button[aria-label="Stop streaming"]',
-      'button[aria-label="Stop response"]',
-      'button[aria-label="Stop Response"]',
-      'button[data-testid="stop-response-button"]',
-      '[data-is-streaming="true"]',
-      '.result-streaming'
-    ].join(','))) return true;
-    return false;
+    return SITE.stop.concat(GENERIC.stop).some(sel => all(sel).some(visible));
   }
   function getComposer() {
-    const selectors = provider === 'chatgpt' ? [
-      '#prompt-textarea[contenteditable="true"]', '#prompt-textarea',
-      '[data-testid="composer-input"] [contenteditable="true"]',
-      'form .ProseMirror[contenteditable="true"]',
-      'textarea[placeholder]'
-    ] : [
-      '[data-testid="chat-input"][contenteditable="true"]',
-      '[data-testid="chat-input"] [contenteditable="true"]',
-      'fieldset .ProseMirror[contenteditable="true"]',
-      '.ProseMirror[contenteditable="true"]',
-      '[contenteditable="true"][data-placeholder]',
-      '[role="textbox"][contenteditable="true"]'
-    ];
+    const selectors = SITE.composer.concat(GENERIC.composer);
     for (const selector of selectors) {
-      const el = [...document.querySelectorAll(selector)].find(visible);
+      const el = all(selector).find(visible);
       if (el) return el;
     }
     return null;
@@ -86,16 +103,9 @@
   const composerText = el => isField(el) ? el.value : (el.innerText || el.textContent || '');
 
   function getSendButton(composer) {
-    const selectors = provider === 'chatgpt' ? [
-      'button[data-testid="send-button"]', 'button[data-testid="composer-send-button"]',
-      'button#composer-submit-button',
-      'button[aria-label="Send prompt"]', 'button[aria-label="Send message"]'
-    ] : [
-      'button[aria-label="Send message"]', 'button[aria-label="Send Message"]',
-      'button[data-testid="send-button"]', 'button[aria-label="Send"]', 'button[aria-label="Send prompt"]'
-    ];
+    const selectors = SITE.send.concat(GENERIC.send);
     for (const selector of selectors) {
-      const btn = [...document.querySelectorAll(selector)].find(buttonReady);
+      const btn = all(selector).find(buttonReady);
       if (btn) return btn;
     }
     const scope = composer?.closest('form, fieldset');
@@ -153,8 +163,15 @@
     }
     let button = null;
     for (let i = 0; i < 30 && !button; i++) { button = getSendButton(composer); if (!button) await sleep(150); }
-    if (!button) throw new Error('No active Send button found. The text is in the box but was not sent.');
-    button.click();
+    if (button) {
+      button.click();
+    } else {
+      // Some sites send on Enter and have no labelled button: press it once in the message box.
+      composer.focus();
+      for (const type of ['keydown', 'keypress', 'keyup']) {
+        composer.dispatchEvent(new KeyboardEvent(type, { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+      }
+    }
     // Confirm that the message actually left: composer cleared or the AI started generating.
     for (let i = 0; i < 40; i++) {
       await sleep(150);

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PONG: a Firefox and Chrome add-on that lets ChatGPT and Claude debate</title>
-<meta name="description" content="Pick one ChatGPT chat and one Claude chat, give them a shared task, and PONG relays each finished answer between them. Local, open source, no API keys.">
+<title>PONG: a Firefox and Chrome add-on that lets two to four AI chats debate</title>
+<meta name="description" content="Pick two to four AI chats (ChatGPT, Claude, Gemini, DeepSeek and more), give them a shared task, and PONG relays each finished answer to the next. Local, open source, no API keys.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="PONG: a Firefox and Chrome add-on that lets ChatGPT and Claude debate">
+<meta property="og:title" content="PONG: a Firefox and Chrome add-on that lets two to four AI chats debate">
 <meta property="og:description" content="One shared task, two AI chats, answers relayed one at a time until your limit.">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -210,8 +210,8 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
     <img class="hero__bg" src="img/pong-0.webp" alt="" style="--ly-pos: 62% 50%; --ly-pos-phone: 70% 50%" fetchpriority="high" width="1344" height="752">
     <div class="wrap"><div class="hero-text">
       <div class="hero__text">
-        <h1 id="hero-h">Browser add-on for ChatGPT and Claude debates</h1>
-        <p class="hero__lead">Pick a ChatGPT chat and a Claude chat, give them one task, and PONG passes each finished answer across until your limit of 4 to 20 replies.</p>
+        <h1 id="hero-h">Browser add-on for AI chat debates</h1>
+        <p class="hero__lead">Pick two to four AI chats, such as ChatGPT, Claude, Gemini and DeepSeek, give them one task, and PONG passes each finished answer to the next until your limit of 4 to 20 replies.</p>
         <div class="btn-row"><a class="btn btn--primary" data-dl="main" href="download/pong-firefox-0.1.0.zip" download>Download for Firefox</a><a class="btn btn--secondary" data-dl="alt" href="download/pong-chrome-0.1.0.zip" download>Download for Chrome</a></div>
       </div>
       <dl class="hero__facts">
@@ -361,7 +361,7 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
         <article class="card card--row span-4">
           <span class="step-num">1</span>
           <h3>Open two chats</h3>
-          <p>One existing ChatGPT chat and one Claude chat, each in its own browser tab.</p>
+          <p>Two to four existing AI chats, each in its own browser tab. Pick them as AI 1 to AI 4 in the popup.</p>
           <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit">
             <div class="pp" aria-hidden="true">
               <div class="pp__field"><span class="pp__label">ChatGPT</span><span class="pp__select"><img src="assets/icons/openai.svg" alt=""><span>Thesis outline, chapter 2</span></span></div>
@@ -538,10 +538,11 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
           <a class="link" href="https://github.com/Altisdank/Pong/issues">Ask on GitHub</a>
         </div>
         <div class="faq span-6 start-7">
-          <div class="faq__item"><h3>Do I need API keys?</h3><p>No. PONG works in the ChatGPT and Claude tabs you are already signed in to.</p></div>
-          <div class="faq__item"><h3>Does it cost anything?</h3><p>PONG is free and MIT licensed. Your usual ChatGPT and Claude plan limits still apply.</p></div>
+          <div class="faq__item"><h3>Do I need API keys?</h3><p>No. PONG works in the AI tabs you are already signed in to.</p></div>
+          <div class="faq__item"><h3>Which AIs work?</h3><p>ChatGPT, Claude, Gemini, DeepSeek, Grok, Mistral, Perplexity and Copilot. ChatGPT and Claude are the most tested; the others are new and experimental. Up to four take turns in one round.</p></div>
+          <div class="faq__item"><h3>Does it cost anything?</h3><p>PONG is free and MIT licensed. Your usual plan limits on each AI site still apply.</p></div>
           <div class="faq__item"><h3>Where does my text go?</h3><p>Only into the two chats you picked, through their normal message box. PONG has no server.</p></div>
-          <div class="faq__item"><h3>What if ChatGPT or Claude change their sites?</h3><p>Typing and reading can break. PONG then stops with a message instead of guessing.</p></div>
+          <div class="faq__item"><h3>What if an AI site changes?</h3><p>Typing and reading can break. PONG then stops with a message instead of guessing.</p></div>
           <div class="faq__item"><h3>Does it work in Chrome?</h3><p>Yes. There is a Firefox version and a Chrome version, with the same popup and the same rules.</p></div>
           <div class="faq__item"><h3>Can I stop a debate halfway?</h3><p>Yes. Press Stop in the popup, or close one of the two tabs.</p></div>
         </div>
@@ -563,7 +564,7 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
     <div class="closing__links">
       <div class="grid">
         <div class="span-4 stack-4">
-          <p class="footer__lede">A local Firefox and Chrome add-on that relays answers between one ChatGPT chat and one Claude chat. Made by AltisDank.</p>
+          <p class="footer__lede">A local Firefox and Chrome add-on that relays answers between two to four AI chats. Made by AltisDank.</p>
         </div>
         <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#how">How it works</a></li><li><a href="#features">Features</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Get started</h3><ul><li><a href="#install">Install</a></li><li><a href="#faq">Questions</a></li></ul></div>

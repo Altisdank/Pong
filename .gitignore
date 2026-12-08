@@ -4,3 +4,4 @@ dist/
 *.xpi
 *.zip
 !docs/download/*.zip
+graphify-out/

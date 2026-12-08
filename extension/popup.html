@@ -25,17 +25,19 @@
 
     <h1 class="pp__h">Two brains.<br><em>One thread.</em></h1>
 
-    <section aria-label="Chosen chats">
-      <div class="field"><label for="chatgpt"><img src="icons/openai.svg" alt="">ChatGPT</label><select id="chatgpt"><option value="">Looking for tabs …</option></select></div>
-      <div class="field"><label for="claude"><img src="icons/claude.svg" alt="">Claude</label><select id="claude"><option value="">Looking for tabs …</option></select></div>
+    <section aria-label="Chosen chats" id="slots">
+      <div class="field"><label for="slot0">AI 1</label><select id="slot0" data-slot="0"></select></div>
+      <div class="field"><label for="slot1">AI 2</label><select id="slot1" data-slot="1"></select></div>
+      <div class="field field--opt"><label for="slot2">AI 3 <span>optional</span></label><select id="slot2" data-slot="2"></select></div>
+      <div class="field field--opt"><label for="slot3">AI 4 <span>optional</span></label><select id="slot3" data-slot="3"></select></div>
       <button class="subtle" id="refresh" type="button">Refresh open tabs</button>
     </section>
 
     <label for="mission" class="sr-only">Shared task</label>
-    <textarea id="mission" maxlength="4000" spellcheck="true" placeholder="Shared task, for example: plan a one-page site for a small bakery. Challenge each other’s ideas and agree on one layout."></textarea>
+    <textarea id="mission" maxlength="4000" spellcheck="true" placeholder="Shared task, for example: plan a one-page site for a small bakery. Challenge each other’s ideas and agree on one layout. Pick 2 to 4 AI chats above: they answer in turn."></textarea>
 
     <div class="row">
-      <label class="control">Starts with<select id="startProvider"><option value="chatgpt">ChatGPT</option><option value="claude">Claude</option></select></label>
+      <label class="control">Starts with<select id="startIndex"><option value="0">AI 1</option><option value="1">AI 2</option></select></label>
       <label class="control">Max replies<select id="maxTurns"><option value="4">4</option><option value="6" selected>6</option><option value="8">8</option><option value="12">12</option><option value="20">20</option></select></label>
     </div>
     <label class="control control--wide">Reply length sent across<select id="replyChars"><option value="650">650 characters</option><option value="1100" selected>1,100 characters</option><option value="1800">1,800 characters</option><option value="3000">3,000 characters</option><option value="6000">6,000 characters</option></select></label>

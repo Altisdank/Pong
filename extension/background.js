@@ -45,11 +45,20 @@ async function deliver(tabId, message) {
     return browser.tabs.sendMessage(tabId, message);
   }
 }
-async function tabInfo(tabId, provider) {
+async function tabInfo(tabId) {
   if (!Number.isInteger(tabId) || tabId < 0) throw new Error('Choose a valid tab.');
   const tab = await browser.tabs.get(tabId);
-  if (L.providerForUrl(tab.url) !== provider) throw new Error(`Choose an existing ${provider === 'claude' ? 'Claude' : 'ChatGPT'} conversation.`);
-  return { id: tab.id, url: L.canonical(tab.url), title: tab.title || provider };
+  const provider = L.providerForUrl(tab.url);
+  if (!provider) throw new Error('Choose an existing conversation on a supported AI site.');
+  return { id: tab.id, provider, name: L.providerName(provider), url: L.canonical(tab.url), title: tab.title || provider };
+}
+/** Who is in the round, in order. New: tabIds [2..4] and startIndex. Old: chatgptTabId + claudeTabId + startProvider. */
+function readRound(input) {
+  if (Array.isArray(input.tabIds)) {
+    const ids = input.tabIds.map(Number).filter(n => Number.isInteger(n) && n >= 0);
+    return { ids, first: Number(input.startIndex) || 0 };
+  }
+  return { ids: [Number(input.chatgptTabId), Number(input.claudeTabId)], first: input.startProvider === 'claude' ? 1 : 0 };
 }
 async function start(input) {
   const running = await getSession();
@@ -59,43 +68,47 @@ async function start(input) {
   if (!license.allowed) throw new Error('The trial has ended. Buy a licence to continue.');
   const mission = L.clean(input.mission);
   if (mission.length < 5 || mission.length > 4000) throw new Error('Write a task of 5 to 4,000 characters.');
-  const chatgpt = await tabInfo(input.chatgptTabId, 'chatgpt');
-  const claude = await tabInfo(input.claudeTabId, 'claude');
-  const first = input.startProvider === 'claude' ? 'claude' : 'chatgpt';
+  const round = readRound(input);
+  if (round.ids.length < 2 || round.ids.length > 4) throw new Error('Choose 2 to 4 chats.');
+  if (new Set(round.ids).size !== round.ids.length) throw new Error('Choose a different tab for each AI.');
+  const slots = [];
+  for (const id of round.ids) slots.push(await tabInfo(id));
+  // Same provider twice gets a number, so the log and the messages stay clear.
+  slots.forEach((s, i) => { if (slots.filter(o => o.name === s.name).length > 1) s.name = `${s.name} ${slots.slice(0, i + 1).filter(o => o.provider === s.provider).length}`; });
+  const first = Math.min(Math.max(round.first, 0), slots.length - 1);
   const session = {
     id: crypto.randomUUID(), status: 'running', started: Date.now(),
-    chatgpt, claude, tabs: { chatgpt: chatgpt.id, claude: claude.id },
+    slots, tabs: slots.map(s => s.id),
     mission, first, maxTurns: L.clamp(input.maxTurns, 2, 20),
     replyChars: L.clamp(input.replyChars, 280, 6000),
     memoryChars: L.clamp(input.memoryChars, 200, 1600),
     memory: '', turns: 0, waitingOn: first, last: null, error: '', log: []
   };
-  append(session, `Started with ${first === 'claude' ? 'Claude' : 'ChatGPT'}, max ${session.maxTurns} replies`);
+  append(session, `Started with ${slots[first].name}: ${slots.map(s => s.name).join(', ')}, max ${session.maxTurns} replies`);
   await save(session);
   try {
-    await deliver(session.tabs[first], {
+    await deliver(slots[first].id, {
       kind: 'PONG_DELIVER', sessionId: session.id,
-      expectedUrl: session[first].url,
-      text: L.makeInitial(mission, first)
+      expectedUrl: slots[first].url,
+      text: L.makeInitial(mission, slots[first].name, slots.map(s => s.name))
     });
     return { ok: true, session: await getSession() };
   } catch (e) {
-    await halt(`Kunde inte starta: ${e.message}`, 'error');
+    await halt(`Could not start: ${e.message}`, 'error');
     throw new Error(`Could not write in the first chat: ${e.message}`);
   }
 }
 async function handleReply(sender, msg) {
   const session = await getSession();
   if (session.status !== 'running' || session.id !== msg.sessionId) return { ok: false, ignored: true };
-  const origin = sender.tab?.id;
-  if (origin !== session.tabs[session.waitingOn]) return { ok: false, ignored: true };
-  if (L.canonical(sender.tab?.url || '') !== session[session.waitingOn].url) {
+  const fromSlot = session.slots[session.waitingOn];
+  if (sender.tab?.id !== fromSlot.id) return { ok: false, ignored: true };
+  if (L.canonical(sender.tab?.url || '') !== fromSlot.url) {
     await halt('The conversation address changed. Session stopped for safety.', 'error');
     return { ok: false };
   }
   const reply = L.clean(msg.reply);
   if (!reply || reply.length < 4 || reply.length > 300000) return { ok: false, ignored: true };
-  const from = session.waitingOn;
   session.turns += 1;
   if (session.turns >= session.maxTurns) {
     append(session, `Done: ${session.turns} replies. Limit reached.`);
@@ -103,19 +116,20 @@ async function handleReply(sender, msg) {
     await halt(`Stopped after ${session.turns} replies.`);
     return { ok: true, finished: true };
   }
-  const to = from === 'claude' ? 'chatgpt' : 'claude';
-  const payload = L.makeRelay({ from, to, turn: session.turns, mission: session.mission,
+  const next = (session.waitingOn + 1) % session.slots.length;
+  const toSlot = session.slots[next];
+  const payload = L.makeRelay({ from: fromSlot.name, to: toSlot.name, turn: session.turns, mission: session.mission,
     memory: session.memory, reply, replyChars: session.replyChars, memoryChars: session.memoryChars });
-  session.memory = L.updateMemory(session.memory, reply, session.memoryChars);
-  session.waitingOn = to;
-  session.last = { from, to, originalChars: payload.originalChars,
+  session.memory = L.updateMemory(session.memory, `${fromSlot.name}: ${reply}`, session.memoryChars);
+  session.waitingOn = next;
+  session.last = { from: fromSlot.name, to: toSlot.name, originalChars: payload.originalChars,
     deliveredChars: payload.deliveredChars, clipped: payload.clipped, at: Date.now() };
-  append(session, `${from === 'claude' ? 'Claude' : 'ChatGPT'} to ${to === 'claude' ? 'Claude' : 'ChatGPT'}, ${payload.deliveredChars} characters${payload.clipped ? ' (cut)' : ''}`);
+  append(session, `${fromSlot.name} to ${toSlot.name}, ${payload.deliveredChars} characters${payload.clipped ? ' (cut)' : ''}`);
   await save(session);
   try {
-    await deliver(session.tabs[to], {
+    await deliver(toSlot.id, {
       kind: 'PONG_DELIVER', sessionId: session.id,
-      expectedUrl: session[to].url, text: payload.body
+      expectedUrl: toSlot.url, text: payload.body
     });
     return { ok: true };
   } catch (e) {
@@ -132,8 +146,9 @@ async function onMessage(msg, sender) {
     case 'PONG_REPLY': return handleReply(sender, msg);
     case 'PONG_ERROR': {
       const s = await getSession();
-      if (s.status === 'running' && s.id === msg.sessionId && sender.tab?.id === s.tabs[s.waitingOn]) {
-        await halt(`Problem in ${s.waitingOn}: ${String(msg.message).slice(0, 250)}`, 'error');
+      const slot = s.slots?.[s.waitingOn];
+      if (s.status === 'running' && s.id === msg.sessionId && slot && sender.tab?.id === slot.id) {
+        await halt(`Problem in ${slot.name}: ${String(msg.message).slice(0, 250)}`, 'error');
       }
       return { ok: true };
     }
@@ -152,10 +167,10 @@ browser.tabs.onUpdated.addListener((tabId, change) => {
   if (!change.url) return;
   serialize(async () => {
     const s = await getSession();
-    if (s.status !== 'running' || !Object.values(s.tabs).includes(tabId)) return;
-    const provider = tabId === s.tabs.chatgpt ? 'chatgpt' : 'claude';
+    const slot = s.status === 'running' && (s.slots || []).find(x => x.id === tabId);
+    if (!slot) return;
     try {
-      if (L.canonical(change.url) !== s[provider].url) await halt('A linked tab left its conversation.', 'error');
+      if (L.canonical(change.url) !== slot.url) await halt('A linked tab left its conversation.', 'error');
     } catch { await halt('Invalid conversation address.', 'error'); }
   });
 });
