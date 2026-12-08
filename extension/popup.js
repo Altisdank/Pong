@@ -62,19 +62,19 @@
     $('start').disabled = running;
     $('stop').disabled = !running;
     $('stateBadge').className = 'state-badge' + (running ? ' running' : session?.status === 'error' ? ' error' : '');
-    $('stateLabel').textContent = running ? 'RUNNING' : session?.status === 'error' ? 'ERROR' : session?.status === 'interrupted' ? 'INTERRUPTED' : 'IDLE';
-    $('counter').textContent = `${session?.turns || 0} / ${session?.maxTurns || Number($('maxTurns').value)} REPLIES`;
+    $('stateLabel').textContent = running ? 'Running' : session?.status === 'error' ? 'Error' : session?.status === 'interrupted' ? 'Interrupted' : 'Idle';
+    $('counter').textContent = `${session?.turns || 0} / ${session?.maxTurns || Number($('maxTurns').value)} replies`;
     const entries = (session?.log || []).slice(-4).reverse();
     $('activityBody').replaceChildren();
     if (running && session.waitingOn) {
       const wait = document.createElement('div'); wait.className = 'waiting';
-      wait.textContent = `◌ Waiting for ${NAME[session.waitingOn]} …`;
+      wait.textContent = `Waiting for ${NAME[session.waitingOn]} …`;
       $('activityBody').appendChild(wait);
     }
-    if (!entries.length && !running) { $('activityBody').textContent = '◎ Waiting for a task.'; }
+    if (!entries.length && !running) { $('activityBody').textContent = 'Waiting for a task.'; }
     for (const entry of entries) {
       const line = document.createElement('div');
-      line.textContent = '↳ ' + entry.text;
+      line.textContent = entry.text;
       $('activityBody').appendChild(line);
     }
     if (session?.status === 'error') notify(session.error || 'Something went wrong.');
