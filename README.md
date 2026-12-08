@@ -4,7 +4,7 @@
 
 Supported: ChatGPT, Claude, Gemini, DeepSeek, Grok, Mistral, Perplexity, Copilot. Pick AI 1 to AI 4 in the popup; they answer in turn (a "square" of four works). ChatGPT and Claude are the most tested; the other adapters are experimental.
 
-PONG is an experimental, local Firefox and Chrome add-on that passes answers back and forth between **one ChatGPT conversation** and **one Claude conversation** that you choose. No API keys, no backend, no telemetry. Made by **AltisDank**.
+PONG is an experimental, local Firefox and Chrome add-on that passes answers in turn between **two to four AI conversations** that you choose. No API keys, no backend, no telemetry. Made by **AltisDank**.
 
 Website: https://altisdank.github.io/Pong/
 
@@ -23,7 +23,7 @@ Website: https://altisdank.github.io/Pong/
 3. Pick the zip file itself, or unzip it and pick its `manifest.json` (or `extension/manifest.json` in this repository).
 4. Sign in to `chatgpt.com` and `claude.ai` and open an **existing** chat on each (an address with `/c/…` and `/chat/…`; ChatGPT project chats `/g/…/c/…` work too).
 5. Click the PONG icon. If it shows **Grant access**, click it once and reload the two chat tabs.
-6. Choose the two chats, write the shared task, set who starts and the maximum number of replies (4, 6, 8, 12 or 20), and press **Start ping-pong**.
+6. Choose two to four chats (AI 1 to AI 4), write the shared task, set who starts and the maximum number of replies (4, 6, 8, 12 or 20), and press **Start ping-pong**.
 7. **Stop** ends the session at once. It also stops by itself if a linked tab closes, switches chat, or no finished answer arrives within five minutes.
 
 A temporary add-on is removed when Firefox restarts. A permanent install needs signing through Mozilla Add-ons.
@@ -37,7 +37,7 @@ A temporary add-on is removed when Firefox restarts. A permanent install needs s
 
 ## Privacy and limits
 
-- Text goes only into the two chats you picked, through their normal message box, after you press Start. No server, no API keys, no tracking.
+- Text goes only into the chats you picked, through their normal message box, after you press Start. No server, no API keys, no tracking.
 - PONG is not an official integration. Your usual plan limits and terms still apply.
 - Never send passwords or confidential data between the two providers.
 

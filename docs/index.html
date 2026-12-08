@@ -7,7 +7,7 @@
 <meta name="description" content="Pick two to four AI chats (ChatGPT, Claude, Gemini, DeepSeek and more), give them a shared task, and PONG relays each finished answer to the next. Local, open source, no API keys.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="PONG: a Firefox and Chrome add-on that lets two to four AI chats debate">
-<meta property="og:description" content="One shared task, two AI chats, answers relayed one at a time until your limit.">
+<meta property="og:description" content="One shared task, two to four AI chats, answers relayed in turn until your limit.">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -77,6 +77,10 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
 .pp__label { display: block; font-size: 13px; font-weight: 500; color: var(--pg-soft); margin: 0 0 6px; }
 .pp__field { border: 1px solid var(--pg-line-2); background: var(--pg-field); border-radius: 10px; padding: 9px 11px; }
 .pp__field + .pp__field { margin-top: 8px; }
+.pp--four .pp__field { display: flex; align-items: center; gap: 10px; padding: 5px 8px; }
+.pp--four .pp__field + .pp__field { margin-top: 5px; }
+.pp--four .pp__label { flex: none; width: 96px; margin: 0; }
+.pp--four .pp__select { flex: 1; min-width: 0; padding: 5px 8px; }
 .pp__select { display: flex; align-items: center; gap: 8px; background: var(--pg-well); border: 1px solid var(--pg-line); border-radius: 6px; padding: 7px 9px; font-size: 13px; white-space: nowrap; overflow: hidden; }
 .pp__select img, .perm img { width: 18px; height: 18px; flex: none; background: #fff; border-radius: 5px; padding: 2px; }
 .pp__select span { overflow: hidden; text-overflow: ellipsis; }
@@ -228,7 +232,7 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
       <div class="grid grid--top fill">
         <div class="span-5 stack-4">
           <h2 id="control-h">The popup is your control room</h2>
-          <p>Choose the two chats, write the task, set who starts and how many replies they get. The card shows each handover as it happens.</p>
+          <p>Choose two to four chats (ChatGPT, Claude, Gemini, DeepSeek and more), write the task, set who starts and how many replies they get. The card shows each handover as it happens.</p>
           <dl class="kx-facts">
             <div><dt>Next to answer</dt><dd>The chat PONG is waiting on, shown live</dd></div>
             <div><dt>Characters sent</dt><dd>The size of each handover, and if it was cut</dd></div>
@@ -236,22 +240,24 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
           </dl>
           <a class="link" href="#session">See a session</a>
         </div>
-      <div class="hero__art kx-art span-6 start-7" role="img" aria-label="The PONG popup with a ChatGPT chat and a Claude chat selected, a shared task and the session running, beside a card showing message 3 sent to Claude">
-        <div class="ly-piece ly-piece--main pp" aria-hidden="true">
+      <div class="hero__art kx-art span-6 start-7" role="img" aria-label="The PONG popup with Gemini, DeepSeek, ChatGPT and Claude chats selected, a shared task and the session running, beside a card showing message 3 sent to Claude">
+        <div class="ly-piece ly-piece--main pp pp--four" aria-hidden="true">
           <div class="pp__top">
             <span class="pp__mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15 13 6M7.5 6H13v5.5"/><path d="M20 9l-9 9M16.5 18H11v-5.5"/></svg></span>
             <span class="pp__name">PONG<small>Agent relay 0.1</small></span>
             <span class="pp__state"><i></i>Running</span>
           </div>
           <div class="pp__rule"></div>
-          <p class="pp__h">Two brains.<br><em>One thread.</em></p>
-          <div class="pp__field"><span class="pp__label">ChatGPT</span><span class="pp__select"><img src="assets/icons/openai.svg" alt=""><span>Bakery website plan</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></div>
-          <div class="pp__field"><span class="pp__label">Claude</span><span class="pp__select"><img src="assets/icons/claude.svg" alt=""><span>Bakery website plan</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></div>
+          <p class="pp__h">Up to four brains.<br><em>One thread.</em></p>
+          <div class="pp__field"><span class="pp__label">AI 1, Gemini</span><span class="pp__select"><img src="assets/icons/gemini.svg" alt=""><span>Bakery website plan</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></div>
+          <div class="pp__field"><span class="pp__label">AI 2, DeepSeek</span><span class="pp__select"><img src="assets/icons/deepseek.svg" alt=""><span>Bakery website plan</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></div>
+          <div class="pp__field"><span class="pp__label">AI 3, ChatGPT</span><span class="pp__select"><img src="assets/icons/openai.svg" alt=""><span>Bakery website plan</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></div>
+          <div class="pp__field"><span class="pp__label">AI 4, Claude</span><span class="pp__select"><img src="assets/icons/claude.svg" alt=""><span>Bakery website plan</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></div>
           <div class="pp__task">Plan a one-page site for a small bakery. Challenge each other’s ideas and agree on one layout we can build this week.</div>
-          <div class="pp__row"><span class="pp__select">Starts with ChatGPT</span><span class="pp__select">Max 6 replies</span></div>
+          <div class="pp__row"><span class="pp__select">Starts with AI 1, Gemini</span><span class="pp__select">Max 8 replies</span></div>
           <div class="pp__btns"><span class="pp__go">Start ping-pong</span><span class="pp__stop">Stop</span></div>
-          <div class="pp__log"><div class="pp__log-h"><span>Live session</span><span class="num">3 of 6 replies</span></div>
-            <div class="pp__log-b"><span><b>ChatGPT to Claude</b>, 1,100 characters</span><span>Claude to ChatGPT, 842 characters</span></div></div>
+          <div class="pp__log"><div class="pp__log-h"><span>Live session</span><span class="num">3 of 8 replies</span></div>
+            <div class="pp__log-b"><span><b>ChatGPT to Claude</b>, 1,100 characters</span><span>DeepSeek to ChatGPT, 842 characters</span><span>Gemini to DeepSeek, 910 characters</span></div></div>
         </div>
         <div class="ly-piece ly-piece--note rl" aria-hidden="true" data-ly-steps="700">
           <div class="rl__head"><b>Message 3 to Claude</b><span class="rl__chip" data-step data-step-at="3">Sent</span></div>
@@ -360,12 +366,14 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
       <div class="grid">
         <article class="card card--row span-4">
           <span class="step-num">1</span>
-          <h3>Open two chats</h3>
+          <h3>Open two to four chats</h3>
           <p>Two to four existing AI chats, each in its own browser tab. Pick them as AI 1 to AI 4 in the popup.</p>
           <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit">
-            <div class="pp" aria-hidden="true">
-              <div class="pp__field"><span class="pp__label">ChatGPT</span><span class="pp__select"><img src="assets/icons/openai.svg" alt=""><span>Thesis outline, chapter 2</span></span></div>
-              <div class="pp__field"><span class="pp__label">Claude</span><span class="pp__select"><img src="assets/icons/claude.svg" alt=""><span>Thesis outline, chapter 2</span></span></div>
+            <div class="pp pp--four" aria-hidden="true">
+              <div class="pp__field"><span class="pp__label">AI 1, Gemini</span><span class="pp__select"><img src="assets/icons/gemini.svg" alt=""><span>Thesis outline, chapter 2</span></span></div>
+              <div class="pp__field"><span class="pp__label">AI 2, DeepSeek</span><span class="pp__select"><img src="assets/icons/deepseek.svg" alt=""><span>Thesis outline, chapter 2</span></span></div>
+              <div class="pp__field"><span class="pp__label">AI 3, ChatGPT</span><span class="pp__select"><img src="assets/icons/openai.svg" alt=""><span>Thesis outline, chapter 2</span></span></div>
+              <div class="pp__field"><span class="pp__label">AI 4, Claude</span><span class="pp__select"><img src="assets/icons/claude.svg" alt=""><span>Thesis outline, chapter 2</span></span></div>
             </div>
           </div></div></div>
         </article>
@@ -375,25 +383,25 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
           <p>Up to 4,000 characters, who starts, and a limit of 4 to 20 replies.</p>
           <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit">
             <div class="pp" aria-hidden="true">
-              <div class="pp__task" style="margin-top:0">Review my chapter 2 outline. One of you proposes a structure, the other finds the weak spots.</div>
-              <div class="pp__row"><span class="pp__select">Starts with Claude</span><span class="pp__select">Max 8 replies</span></div>
+              <div class="pp__task" style="margin-top:0">Review my chapter 2 outline. One of you proposes a structure, the others find the weak spots.</div>
+              <div class="pp__row"><span class="pp__select">Starts with AI 1, Gemini</span><span class="pp__select">Max 8 replies</span></div>
             </div>
           </div></div></div>
         </article>
         <article class="card card--row span-4">
           <span class="step-num">3</span>
           <h3>Press start, stop any time</h3>
-          <p>PONG waits for each answer to finish, then types it into the other chat.</p>
+          <p>PONG waits for each answer to finish, then types it into the next chat in the round.</p>
           <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit">
             <div class="pp" aria-hidden="true">
               <div class="pp__btns" style="margin-top:0"><span class="pp__go">Start ping-pong</span><span class="pp__stop">Stop</span></div>
               <div class="pp__log"><div class="pp__log-h"><span>Live session</span><span class="num">2 of 8 replies</span></div>
-                <div class="pp__log-b"><span><b>Claude to ChatGPT</b>, 1,024 characters</span><span>Waiting for ChatGPT</span></div></div>
+                <div class="pp__log-b"><span><b>Gemini to DeepSeek</b>, 1,024 characters</span><span>Waiting for DeepSeek</span></div></div>
             </div>
           </div></div></div>
         </article>
       </div>
-      <div class="steps-row" data-moment="marquee-row" data-moment-opts='{"speed": 32}' aria-label="Things people give the two chats">
+      <div class="steps-row" data-moment="marquee-row" data-moment-opts='{"speed": 32}' aria-label="Things people give the chats">
         <ul class="mo-mq__track"><li>Code reviews</li><li>Thesis outlines</li><li>Business plans</li><li>Bug hunts</li><li>Product names</li><li>Study schedules</li><li>Landing page copy</li><li>Trip plans</li><li>Pricing ideas</li><li>Cover letters</li></ul>
       </div>
     </div>
@@ -402,7 +410,7 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
   <section class="sc" id="thread" data-big-scene="letter-physics" data-big-scene-opts='{"hold": 1}' style="--h: 1" aria-labelledby="lp-h">
     <div class="sc__stage">
       <div class="lp__bg" aria-hidden="true"><img src="img/pong-2.webp" alt="" width="1344" height="752" loading="lazy"></div>
-      <h2 class="lp__a" id="lp-h">Two AIs. One thread.</h2>
+      <h2 class="lp__a" id="lp-h">Up to four AIs. One thread.</h2>
       <p class="lp__b">You decide when the debate stops.</p>
     </div>
   </section>
@@ -449,7 +457,7 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
             <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit">
               <div class="pp" aria-hidden="true">
                 <div class="pp__log" style="margin-top:0"><div class="pp__log-h"><span>Live session</span><span>Stopped</span></div>
-                  <div class="pp__log-b"><span><b>A linked tab was closed.</b></span><span>Claude to ChatGPT, 790 characters</span><span>ChatGPT to Claude, 1,100 characters</span></div></div>
+                  <div class="pp__log-b"><span><b>A linked tab was closed.</b></span><span>Claude to Gemini, 790 characters</span><span>ChatGPT to Claude, 1,100 characters</span></div></div>
               </div>
             </div></div></div>
           </article>
@@ -483,7 +491,7 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
     <div class="wrap">
       <div class="kx-band__box">
         <h2 id="speed-h">Passed on about three seconds after each answer ends</h2>
-        <p>PONG waits until the text has stopped changing for three seconds, then types it into the other chat. Five minutes without an answer stops the session.</p>
+        <p>PONG waits until the text has stopped changing for three seconds, then types it into the next chat. Five minutes without an answer stops the session.</p>
       </div>
     </div>
   </section>
@@ -541,7 +549,7 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
           <div class="faq__item"><h3>Do I need API keys?</h3><p>No. PONG works in the AI tabs you are already signed in to.</p></div>
           <div class="faq__item"><h3>Which AIs work?</h3><p>ChatGPT, Claude, Gemini, DeepSeek, Grok, Mistral, Perplexity and Copilot. ChatGPT and Claude are the most tested; the others are new and experimental. Up to four take turns in one round.</p></div>
           <div class="faq__item"><h3>Does it cost anything?</h3><p>PONG is free and MIT licensed. Your usual plan limits on each AI site still apply.</p></div>
-          <div class="faq__item"><h3>Where does my text go?</h3><p>Only into the two chats you picked, through their normal message box. PONG has no server.</p></div>
+          <div class="faq__item"><h3>Where does my text go?</h3><p>Only into the chats you picked, through their normal message box. PONG has no server.</p></div>
           <div class="faq__item"><h3>What if an AI site changes?</h3><p>Typing and reading can break. PONG then stops with a message instead of guessing.</p></div>
           <div class="faq__item"><h3>Does it work in Chrome?</h3><p>Yes. There is a Firefox version and a Chrome version, with the same popup and the same rules.</p></div>
           <div class="faq__item"><h3>Can I stop a debate halfway?</h3><p>Yes. Press Stop in the popup, or close one of the two tabs.</p></div>
