@@ -4,7 +4,7 @@
 
 PONG is an experimental, local Firefox add-on that passes answers back and forth between **one ChatGPT conversation** and **one Claude conversation** that you choose. No API keys, no backend, no telemetry. Made by **AltisDank**.
 
-Website: https://altisdank.github.io/pong-agent-relay/
+Website: https://altisdank.github.io/Pong/
 
 > **Status: 0.1.0, proof of concept.** The code is tested automatically, but typing into and reading from the live, signed-in ChatGPT and Claude sites can only be checked by hand in Firefox. Both sites change and can break the automation. Try it with harmless messages first.
 
