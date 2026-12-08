@@ -24,6 +24,7 @@
   };
   root.browser = {
     runtime: {
+      id: c.runtime.id,
       onMessage,
       sendMessage: (...a) => c.runtime.sendMessage(...a).then(unwrap),
       onStartup: c.runtime.onStartup,

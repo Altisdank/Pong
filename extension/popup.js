@@ -124,5 +124,11 @@
     await showLicense();
     await refreshTabs();
   }
-  init().catch(e => notify('Could not connect to the add-on: ' + e.message));
+  // Opened as a plain file (for example straight out of the zip): there is no add-on behind the page.
+  if (typeof browser === 'undefined' || !browser.runtime?.id) {
+    notify('This page only works inside the installed add-on. Firefox: open about:debugging, choose This Firefox, press Load Temporary Add-on and pick the zip file. Chrome: open chrome://extensions, turn on Developer mode, press Load unpacked and pick the unzipped folder. Then click the PONG icon in the toolbar.');
+    $('start').disabled = true;
+  } else {
+    init().catch(e => notify('Could not connect to the add-on: ' + e.message));
+  }
 })();
