@@ -197,7 +197,7 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
     </nav>
     <div class="nav__actions">
       <a class="nav__link" href="https://github.com/Altisdank/Pong">Source code</a>
-      <a class="btn btn--primary" href="#install">Download the add-on</a>
+      <a class="btn btn--primary" data-dl="auto" href="#install">Download the add-on</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -212,7 +212,7 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
       <div class="hero__text">
         <h1 id="hero-h">Browser add-on for ChatGPT and Claude debates</h1>
         <p class="hero__lead">Pick a ChatGPT chat and a Claude chat, give them one task, and PONG passes each finished answer across until your limit of 4 to 20 replies.</p>
-        <div class="btn-row"><a class="btn btn--primary" href="download/pong-firefox-0.1.0.zip" download>Download for Firefox</a><a class="btn btn--secondary" href="download/pong-chrome-0.1.0.zip" download>Download for Chrome</a></div>
+        <div class="btn-row"><a class="btn btn--primary" data-dl="main" href="download/pong-firefox-0.1.0.zip" download>Download for Firefox</a><a class="btn btn--secondary" data-dl="alt" href="download/pong-chrome-0.1.0.zip" download>Download for Chrome</a></div>
       </div>
       <dl class="hero__facts">
         <div><dt>Browsers</dt><dd>Firefox 128+, Chrome 120+</dd></div>
@@ -489,6 +489,8 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
   </section>
 
   <style>
+    .inst-you { color: var(--muted); font-size: 14px; margin-left: 8px; }
+    .inst { display: block; }
     .inst-h { font-size: 18px; font-weight: 500; margin: var(--s-6) 0 0; color: var(--gold); }
     .install-list { counter-reset: st; display: grid; margin: var(--s-6) 0 0; padding: 0; list-style: none; }
     .install-list li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--s-4); padding: var(--s-4) 0; border-bottom: 1px solid var(--line); }
@@ -503,16 +505,20 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
       <div class="grid grid--top fill">
         <div class="span-6">
           <h2 id="install-h">Install it in two minutes</h2>
+          <div class="inst" data-inst="firefox">
           <h3 class="inst-h">Firefox</h3>
           <ol class="install-list">
             <li><span><a class="link" href="download/pong-firefox-0.1.0.zip" download>Download for Firefox</a>, then open <code>about:debugging</code> and choose This Firefox.</span></li>
             <li><span>Press Load Temporary Add-on and pick the zip file. Firefox removes it again when it restarts.</span></li>
           </ol>
+          </div>
+          <div class="inst" data-inst="chrome">
           <h3 class="inst-h">Chrome</h3>
           <ol class="install-list">
             <li><span><a class="link" href="download/pong-chrome-0.1.0.zip" download>Download for Chrome</a> and unzip it.</span></li>
             <li><span>Open <code>chrome://extensions</code>, turn on Developer mode, press Load unpacked and pick the unzipped folder.</span></li>
           </ol>
+          </div>
           <p class="t-small muted" style="margin-top:var(--s-5)">Then click the PONG icon, allow access to the two chat sites, pick your chats and press Start. Version 0.1 is experimental: try it with harmless messages first.</p>
         </div>
         <div class="install-art span-6 start-7" data-visual role="img" aria-label="Two stacked chat panels with a message card moving between them">
@@ -550,7 +556,7 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
     <div class="closing__cta close--word">
       <div class="section-head--split">
         <div><h2 id="close-h">Download PONG for Firefox</h2><p class="t-lead">Version 0.1, free under the MIT licence.</p></div>
-        <a class="btn btn--primary" href="#install">Download the add-on</a>
+        <a class="btn btn--primary" data-dl="auto" href="#install">Download the add-on</a>
       </div>
       <p class="close__word" aria-hidden="true">PONG</p>
     </div>
@@ -573,6 +579,36 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
   </div>
 </footer>
 
+<script>
+/* Pick the download for the visitor's browser: Firefox gets the Firefox build, Chrome and the browsers built on it get the Chrome build. Without script both stay listed, Firefox first. */
+{
+  const ua = navigator.userAgent;
+  const isFirefox = /Firefox\//.test(ua);
+  const chromium = /Edg\//.test(ua) ? ['Edge', 'edge://extensions'] : /OPR\//.test(ua) ? ['Opera', 'opera://extensions'] : navigator.brave ? ['Brave', 'brave://extensions'] : /Chrome\//.test(ua) ? ['Chrome', 'chrome://extensions'] : null;
+  const FF = { name: 'Firefox', href: 'download/pong-firefox-0.1.0.zip' };
+  const CR = { name: chromium ? chromium[0] : 'Chrome', href: 'download/pong-chrome-0.1.0.zip' };
+  const mine = isFirefox ? FF : chromium ? CR : null;
+  if (mine) {
+    const other = mine === FF ? CR : FF;
+    const set = (a, d) => { if (!a) return; a.href = d.href; a.setAttribute('download', ''); a.textContent = 'Download for ' + d.name; };
+    set(document.querySelector('[data-dl="main"]'), mine);
+    set(document.querySelector('[data-dl="alt"]'), other);
+    document.querySelectorAll('[data-dl="auto"]').forEach((a) => set(a, mine));
+    const key = mine === FF ? 'firefox' : 'chrome';
+    const block = document.querySelector('[data-inst="' + key + '"]');
+    if (block) {
+      block.parentNode.insertBefore(block, document.querySelector('.inst'));
+      const h = block.querySelector('.inst-h');
+      if (chromium && key === 'chrome') {
+        h.textContent = CR.name;
+        block.querySelectorAll('code').forEach((c) => { if (c.textContent === 'chrome://extensions') c.textContent = chromium[1]; });
+        block.querySelectorAll('a.link').forEach((a) => { a.textContent = 'Download for ' + CR.name; });
+      }
+      const you = document.createElement('span'); you.className = 'inst-you'; you.textContent = 'Your browser'; h.appendChild(you);
+    }
+  }
+}
+</script>
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
