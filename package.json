@@ -1,8 +1,8 @@
 {
   "name": "pong-agent-relay",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Local Firefox add-on that relays answers between one ChatGPT chat and one Claude chat",
+  "description": "Firefox and Chrome add-on that puts two to four AI chats in one group chat",
   "scripts": {
     "test": "node --test tests/*.test.js",
     "check": "node tools/check.mjs",

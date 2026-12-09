@@ -1,0 +1,26 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><title>ChatGPT</title><script src="https://chatgpt.com/__mock/common.js"></script></head><body>
+<section data-web-mobile-conversation><ol data-conversation-transcript aria-label="Samtal"></ol></section>
+<form action="/unauth-mweb/conversation" method="post">
+  <div data-composer-editor-host><textarea id="mobile-composer-prompt" name="prompt" aria-label="Chatta med ChatGPT" placeholder="Fråga ChatGPT" rows="1"></textarea></div>
+  <div><button aria-label="Starta diktering" type="button">🎤</button>
+  <button type="submit" data-composer-submit aria-label="Skicka meddelande" data-send-label="Skicka meddelande" data-stop-label="Sluta generera" aria-disabled="true" hidden>↑</button></div>
+</form>
+<dialog id="signin"><p>Logga in eller registrera dig</p><form method="dialog"><button aria-label="Stäng">×</button></form></dialog>
+<script>
+if (location.search.includes('modal')) document.getElementById('signin').showModal();
+const ta = document.querySelector('textarea'), btn = document.querySelector('[data-composer-submit]'), ol = document.querySelector('ol');
+// Like the real page: the send button is updated on the next frame only.
+ta.addEventListener('input', () => requestAnimationFrame(() => { const has = !!ta.value.trim(); btn.hidden = !has; if (has) btn.removeAttribute('aria-disabled'); else btn.setAttribute('aria-disabled', 'true'); }));
+document.querySelector('form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (location.search.includes('stuck')) return; // a page where Send does nothing
+
+  if (btn.getAttribute('aria-label') === btn.dataset.stopLabel) return;
+  const text = ta.value; if (!text.trim()) return;
+  window.__got.push(text);
+  const u = document.createElement('li'); u.dataset.messageRole = 'user'; u.innerHTML = '<div data-user-message-bubble><p data-user-message-copy></p></div>'; u.querySelector('p').textContent = text; ol.appendChild(u);
+  ta.value = ''; btn.setAttribute('aria-label', btn.dataset.stopLabel);
+  const a = document.createElement('li'); a.dataset.messageRole = 'assistant'; a.innerHTML = '<h4 aria-label="ChatGPT sade:"></h4><div data-assistant-markdown-root><div aria-busy="true"><section></section></div></div><div data-assistant-message-actions></div>'; ol.appendChild(a);
+  setTimeout(() => streamInto(a.querySelector('section'), replyFor('ChatGPT', text), () => { a.setAttribute('data-message-complete', ''); a.querySelector('[aria-busy]').setAttribute('aria-busy', 'false'); btn.setAttribute('aria-label', btn.dataset.sendLabel); btn.hidden = true; }), 700);
+});
+</script></body></html>

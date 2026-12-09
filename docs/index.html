@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PONG: a Firefox and Chrome add-on that lets two to four AI chats debate</title>
-<meta name="description" content="Pick two to four AI chats (ChatGPT, Claude, Gemini, DeepSeek and more), give them a shared task, and PONG relays each finished answer to the next. Local, open source, no API keys.">
+<title>PONG: a group chat for your AI chats, in Firefox and Chrome</title>
+<meta name="description" content="Put two to four AI chats (ChatGPT, Claude, Gemini, DeepSeek and more) in one group chat. They take turns, hear each other and finish with one agreed answer. Local, open source, no API keys.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="PONG: a Firefox and Chrome add-on that lets two to four AI chats debate">
-<meta property="og:description" content="One shared task, two to four AI chats, answers relayed in turn until your limit.">
+<meta property="og:title" content="PONG: a group chat for your AI chats, in Firefox and Chrome">
+<meta property="og:description" content="One topic, two to four AI chats taking turns, one agreed answer at the end.">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -179,18 +179,18 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
           <div class="wrap grid">
             <div class="menu-col span-3">
               <p class="t-label">Control</p>
-              <a href="#features">Reply limit<span>Stops after 4 to 20 replies</span></a>
-              <a href="#features">Stop button<span>Ends the session at once</span></a>
+              <a href="#features">Message limit<span>Stops after 4 to 20 messages</span></a>
+              <a href="#features">Stop button<span>Ends the group chat at once</span></a>
               <a href="#features">Draft guard<span>Never sends over your text</span></a>
             </div>
             <div class="menu-col span-3">
               <p class="t-label">Privacy</p>
               <a href="#features">Runs locally<span>Works inside your own browser</span></a>
-              <a href="#features">Short handovers<span>1,100 characters a reply</span></a>
+              <a href="#features">Final answer<span>The last AI sums up what the group agreed</span></a>
             </div>
             <a class="menu-card span-3 start-10" href="#install">
               <div class="panel pong-menu-panel"><span class="ic-tile ic-tile--40"><img class="ic ic-40" src="assets/icons/firefox.svg" alt="Firefox" width="39" height="40"></span></div>
-              <span class="t-card">Version 0.1</span>
+              <span class="t-card">Version 0.2</span>
               <span class="t-small muted">For Firefox and Chrome</span>
             </a>
           </div>
@@ -214,13 +214,13 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
     <img class="hero__bg" src="img/pong-0.webp" alt="" style="--ly-pos: 62% 50%; --ly-pos-phone: 70% 50%" fetchpriority="high" width="1344" height="752">
     <div class="wrap"><div class="hero-text">
       <div class="hero__text">
-        <h1 id="hero-h">Browser add-on for AI chat debates</h1>
-        <p class="hero__lead">Pick two to four AI chats, such as ChatGPT, Claude, Gemini and DeepSeek, give them one task, and PONG passes each finished answer to the next until your limit of 4 to 20 replies.</p>
-        <div class="btn-row"><a class="btn btn--primary" data-dl="main" href="download/pong-firefox-0.1.0.zip" download>Download for Firefox</a><a class="btn btn--secondary" data-dl="alt" href="download/pong-chrome-0.1.0.zip" download>Download for Chrome</a></div>
+        <h1 id="hero-h">A group chat for your AIs</h1>
+        <p class="hero__lead">Open ChatGPT, Claude, Gemini or DeepSeek in two to four tabs and give them one topic. PONG lets them take turns, hear each other and finish with one agreed answer.</p>
+        <div class="btn-row"><a class="btn btn--primary" data-dl="main" href="download/pong-firefox-0.2.0.zip" download>Download for Firefox</a><a class="btn btn--secondary" data-dl="alt" href="download/pong-chrome-0.2.0.zip" download>Download for Chrome</a></div>
       </div>
       <dl class="hero__facts">
         <div><dt>Browsers</dt><dd>Firefox 128+, Chrome 120+</dd></div>
-        <div><dt>Replies</dt><dd>4 to 20 a session</dd></div>
+        <div><dt>Messages</dt><dd>4 to 20 in a group chat</dd></div>
         <div><dt>Keys</dt><dd>No API keys needed</dd></div>
         <div><dt>Licence</dt><dd>Free, MIT</dd></div>
       </dl>
@@ -232,37 +232,37 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
       <div class="grid grid--top fill">
         <div class="span-5 stack-4">
           <h2 id="control-h">The popup is your control room</h2>
-          <p>Choose two to four chats (ChatGPT, Claude, Gemini, DeepSeek and more), write the task, set who starts and how many replies they get. The card shows each handover as it happens.</p>
+          <p>Choose two to four chats (ChatGPT, Claude, Gemini, DeepSeek and more), write the topic, set who starts and how many messages the group gets. The popup shows who is answering right now, and the final answer when the group is done.</p>
           <dl class="kx-facts">
             <div><dt>Next to answer</dt><dd>The chat PONG is waiting on, shown live</dd></div>
-            <div><dt>Characters sent</dt><dd>The size of each handover, and if it was cut</dd></div>
-            <div><dt>Replies left</dt><dd>Counts down to your limit, then stops</dd></div>
+            <div><dt>Who is writing</dt><dd>The AI that is answering, and how much it has written</dd></div>
+            <div><dt>Final answer</dt><dd>Copy the group’s agreed answer straight from the popup</dd></div>
           </dl>
           <a class="link" href="#session">See a session</a>
         </div>
-      <div class="hero__art kx-art span-6 start-7" role="img" aria-label="The PONG popup with Gemini, DeepSeek, ChatGPT and Claude chats selected, a shared task and the session running, beside a card showing message 3 sent to Claude">
+      <div class="hero__art kx-art span-6 start-7" role="img" aria-label="The PONG popup with Gemini, DeepSeek, ChatGPT and Claude chats selected, a shared task and the session running, beside a card showing message 4 sent to Claude">
         <div class="ly-piece ly-piece--main pp pp--four" aria-hidden="true">
           <div class="pp__top">
             <span class="pp__mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15 13 6M7.5 6H13v5.5"/><path d="M20 9l-9 9M16.5 18H11v-5.5"/></svg></span>
-            <span class="pp__name">PONG<small>Agent relay 0.1</small></span>
+            <span class="pp__name">PONG<small>AI group chat 0.2</small></span>
             <span class="pp__state"><i></i>Running</span>
           </div>
           <div class="pp__rule"></div>
-          <p class="pp__h">Up to four brains.<br><em>One thread.</em></p>
+          <p class="pp__h">Up to four AIs.<br><em>One group chat.</em></p>
           <div class="pp__field"><span class="pp__label">AI 1, Gemini</span><span class="pp__select"><img src="assets/icons/gemini.svg" alt=""><span>Bakery website plan</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></div>
           <div class="pp__field"><span class="pp__label">AI 2, DeepSeek</span><span class="pp__select"><img src="assets/icons/deepseek.svg" alt=""><span>Bakery website plan</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></div>
           <div class="pp__field"><span class="pp__label">AI 3, ChatGPT</span><span class="pp__select"><img src="assets/icons/openai.svg" alt=""><span>Bakery website plan</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></div>
           <div class="pp__field"><span class="pp__label">AI 4, Claude</span><span class="pp__select"><img src="assets/icons/claude.svg" alt=""><span>Bakery website plan</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></div>
           <div class="pp__task">Plan a one-page site for a small bakery. Challenge each other’s ideas and agree on one layout we can build this week.</div>
-          <div class="pp__row"><span class="pp__select">Starts with AI 1, Gemini</span><span class="pp__select">Max 8 replies</span></div>
-          <div class="pp__btns"><span class="pp__go">Start ping-pong</span><span class="pp__stop">Stop</span></div>
-          <div class="pp__log"><div class="pp__log-h"><span>Live session</span><span class="num">3 of 8 replies</span></div>
-            <div class="pp__log-b"><span><b>ChatGPT to Claude</b>, 1,100 characters</span><span>DeepSeek to ChatGPT, 842 characters</span><span>Gemini to DeepSeek, 910 characters</span></div></div>
+          <div class="pp__row"><span class="pp__select">Starts with AI 1, Gemini</span><span class="pp__select">8 messages</span></div>
+          <div class="pp__btns"><span class="pp__go">Start group chat</span><span class="pp__stop">Stop</span></div>
+          <div class="pp__log"><div class="pp__log-h"><span>Live</span><span class="num">3 / 8 messages</span></div>
+            <div class="pp__log-b"><span><b>Claude is answering</b> · 640 characters</span><span>ChatGPT answered, 1,100 characters</span><span>DeepSeek answered, 842 characters</span></div></div>
         </div>
         <div class="ly-piece ly-piece--note rl" aria-hidden="true" data-ly-steps="700">
-          <div class="rl__head"><b>Message 3 to Claude</b><span class="rl__chip" data-step data-step-at="3">Sent</span></div>
-          <div class="rl__line" data-step><i>✓</i><span>ChatGPT <b>finished</b> its answer</span></div>
-          <div class="rl__line" data-step><i>✓</i><span>Cut to <b>1,100 characters</b>, start and end kept</span></div>
+          <div class="rl__head"><b>Message 4 to Claude</b><span class="rl__chip" data-step data-step-at="3">Sent</span></div>
+          <div class="rl__line" data-step><i>✓</i><span>Claude’s tab <b>shown</b>, it is its turn</span></div>
+          <div class="rl__line" data-step><i>✓</i><span>New from <b>Gemini, DeepSeek and ChatGPT</b> added</span></div>
           <div class="rl__line" data-step><i>✓</i><span>Typed into the <b>Claude tab</b></span></div>
         </div>
       </div>
@@ -316,32 +316,31 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
   <section class="section" id="session" aria-labelledby="session-h">
     <div class="wrap">
       <div class="grid grid--top">
-        <h2 id="session-h" class="span-5">One answer at a time, in your own chats</h2>
-        <p class="span-6 start-7 muted">The session log lists each handover and its size. The Claude tab shows what arrived: the task, a short working memory and ChatGPT’s newest answer. <a class="link" href="#features">See the limits</a></p>
+        <h2 id="session-h" class="span-5">Everyone hears everyone, in your own chats</h2>
+        <p class="span-6 start-7 muted">Here four AIs take turns: Gemini, DeepSeek, ChatGPT, Claude, then back to Gemini. Each AI gets everything the others wrote since its last turn. The Claude tab shows what arrived: the topic and the three newest messages. <a class="link" href="#features">See the limits</a></p>
       </div>
-      <div class="ui app fill" role="img" aria-label="A PONG session: the log of six handovers between ChatGPT and Claude, beside the Claude chat showing message 4 from ChatGPT and Claude's reply" data-ui-pause-host>
+      <div class="ui app fill" role="img" aria-label="A PONG group chat with four AIs taking turns: Gemini, DeepSeek, ChatGPT and Claude, beside the Claude chat showing message 4 with what the others said and Claude's reply" data-ui-pause-host>
         <div class="app__pane app__pane--list">
           <div class="sl">
-            <div class="sl__bar"><b>Session log</b><span class="num">4 of 6 replies</span></div>
-            <div class="sl__row is-on"><span class="sl__pair"><img src="assets/icons/openai.svg" alt=""><img src="assets/icons/claude.svg" alt=""></span><span><span class="sl__who">ChatGPT to Claude</span><span class="sl__sub">Message 4, 1,100 characters, cut</span></span><span class="sl__st sl__st--live">Waiting</span></div>
-            <div class="sl__row"><span class="sl__pair"><img src="assets/icons/claude.svg" alt=""><img src="assets/icons/openai.svg" alt=""></span><span><span class="sl__who">Claude to ChatGPT</span><span class="sl__sub">Message 3, 842 characters</span></span><span class="sl__st">Sent</span></div>
-            <div class="sl__row"><span class="sl__pair"><img src="assets/icons/openai.svg" alt=""><img src="assets/icons/claude.svg" alt=""></span><span><span class="sl__who">ChatGPT to Claude</span><span class="sl__sub">Message 2, 1,100 characters, cut</span></span><span class="sl__st">Sent</span></div>
-            <div class="sl__row"><span class="sl__pair"><img src="assets/icons/claude.svg" alt=""><img src="assets/icons/openai.svg" alt=""></span><span><span class="sl__who">Claude to ChatGPT</span><span class="sl__sub">Message 1, 967 characters</span></span><span class="sl__st">Sent</span></div>
-            <div class="sl__row"><span class="sl__pair"><img src="assets/icons/openai.svg" alt=""><img src="assets/icons/claude.svg" alt=""></span><span><span class="sl__who">Task sent to ChatGPT</span><span class="sl__sub">Starts the session, 214 characters</span></span><span class="sl__st">Sent</span></div>
-            <div class="sl__row"><span class="sl__pair"><img src="assets/icons/openai.svg" alt=""><img src="assets/icons/claude.svg" alt=""></span><span><span class="sl__who">Session started</span><span class="sl__sub">Bakery website plan, max 6 replies</span></span><span class="sl__st">21:04</span></div>
-            <div class="sl__row"><span class="sl__pair"><img src="assets/icons/claude.svg" alt=""><img src="assets/icons/openai.svg" alt=""></span><span><span class="sl__who">Earlier session</span><span class="sl__sub">Stopped by you after 4 replies</span></span><span class="sl__st">Stopped</span></div>
-            <div class="sl__row"><span class="sl__pair"><img src="assets/icons/openai.svg" alt=""><img src="assets/icons/claude.svg" alt=""></span><span><span class="sl__who">Earlier session</span><span class="sl__sub">Reached its limit of 8 replies</span></span><span class="sl__st">Done</span></div>
-            <div class="sl__row"><span class="sl__pair"><img src="assets/icons/claude.svg" alt=""><img src="assets/icons/openai.svg" alt=""></span><span><span class="sl__who">Earlier session</span><span class="sl__sub">A tab closed, session ended</span></span><span class="sl__st">Ended</span></div>
+            <div class="sl__bar"><b>Group chat</b><span class="num">4 / 8 messages</span></div>
+            <div class="sl__row is-on"><span class="sl__pair"><img src="assets/icons/openai.svg" alt=""><img src="assets/icons/claude.svg" alt=""></span><span><span class="sl__who">To Claude</span><span class="sl__sub">Message 4: what Gemini, DeepSeek and ChatGPT said</span></span><span class="sl__st sl__st--live">Writing</span></div>
+            <div class="sl__row"><span class="sl__pair"><img src="assets/icons/deepseek.svg" alt=""><img src="assets/icons/openai.svg" alt=""></span><span><span class="sl__who">To ChatGPT</span><span class="sl__sub">Message 3: what Gemini and DeepSeek said</span></span><span class="sl__st">Sent</span></div>
+            <div class="sl__row"><span class="sl__pair"><img src="assets/icons/gemini.svg" alt=""><img src="assets/icons/deepseek.svg" alt=""></span><span><span class="sl__who">To DeepSeek</span><span class="sl__sub">Message 2: Gemini’s first answer</span></span><span class="sl__st">Sent</span></div>
+            <div class="sl__row"><span class="sl__pair"><img src="assets/icons/gemini.svg" alt=""><img src="assets/icons/claude.svg" alt=""></span><span><span class="sl__who">To Gemini</span><span class="sl__sub">Message 1: the topic, Gemini starts</span></span><span class="sl__st">Sent</span></div>
+            <div class="sl__row"><span class="sl__pair"><img src="assets/icons/gemini.svg" alt=""><img src="assets/icons/deepseek.svg" alt=""></span><span><span class="sl__who">Session started</span><span class="sl__sub">4 AIs: Gemini, DeepSeek, ChatGPT, Claude</span></span><span class="sl__st">21:04</span></div>
+            <div class="sl__row"><span class="sl__pair"><img src="assets/icons/claude.svg" alt=""><img src="assets/icons/openai.svg" alt=""></span><span><span class="sl__who">Earlier session</span><span class="sl__sub">2 AIs, stopped by you after 4 messages</span></span><span class="sl__st">Stopped</span></div>
+            <div class="sl__row"><span class="sl__pair"><img src="assets/icons/gemini.svg" alt=""><img src="assets/icons/claude.svg" alt=""></span><span><span class="sl__who">Earlier session</span><span class="sl__sub">3 AIs, final answer after 12 messages</span></span><span class="sl__st">Done</span></div>
+            <div class="sl__row"><span class="sl__pair"><img src="assets/icons/deepseek.svg" alt=""><img src="assets/icons/openai.svg" alt=""></span><span><span class="sl__who">Earlier session</span><span class="sl__sub">A tab closed, chat ended</span></span><span class="sl__st">Ended</span></div>
           </div>
         </div>
         <div class="app__pane app__pane--open">
           <div class="ct">
             <div class="ct__bar"><img src="assets/icons/claude.svg" alt=""><b>Bakery website plan</b></div>
             <div class="ct__body">
-              <div class="ct__in"><b>PONG message 4, ChatGPT to Claude.</b> Shared task: plan a one-page site for a small bakery. Working memory: we agreed on a photo-first hero; next step is the order section. New answer from ChatGPT: put opening hours beside the hero and keep ordering to one form with pickup times in 15-minute slots.</div>
+              <div class="ct__in"><b>PONG · group chat · message 4 of 8 · to Claude.</b> Topic: plan a one-page site for a small bakery. New in the group chat. Gemini: start with a photo-first hero. DeepSeek: agreed, and put the opening hours beside it. ChatGPT: keep ordering to one form with pickup times in 15-minute slots.</div>
               <div class="ct__out"><img src="assets/icons/claude.svg" alt=""><div>
                 <p>Hours beside the hero works. One weak spot: 15-minute slots look empty on a quiet Monday. I would offer 30-minute slots and show only the next two days.</p>
-                <ul><li>Hero: today’s bread, hours, one order button</li><li>Order form: five fields, pickup slot last</li><li>Next step for ChatGPT: write the form’s error messages</li></ul>
+                <ul><li>Hero: today’s bread, hours, one order button</li><li>Order form: five fields, pickup slot last</li><li>Next step for Gemini: write the form’s error messages</li></ul>
               </div></div>
             </div>
           </div>
@@ -361,13 +360,13 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
   <section class="section" id="how" style="--hm: 2" aria-labelledby="how-h">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="how-h">Start a debate in 3 steps</h2>
+        <h2 id="how-h">Start a group chat in 3 steps</h2>
       </div>
       <div class="grid">
         <article class="card card--row span-4">
           <span class="step-num">1</span>
           <h3>Open two to four chats</h3>
-          <p>Two to four existing AI chats, each in its own browser tab. Pick them as AI 1 to AI 4 in the popup.</p>
+          <p>Two to four AI chats, each in its own browser tab. A fresh, empty chat works too. Pick them as AI 1 to AI 4 in the popup.</p>
           <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit">
             <div class="pp pp--four" aria-hidden="true">
               <div class="pp__field"><span class="pp__label">AI 1, Gemini</span><span class="pp__select"><img src="assets/icons/gemini.svg" alt=""><span>Thesis outline, chapter 2</span></span></div>
@@ -379,24 +378,24 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
         </article>
         <article class="card card--row span-4">
           <span class="step-num">2</span>
-          <h3>Write the shared task</h3>
-          <p>Up to 4,000 characters, who starts, and a limit of 4 to 20 replies.</p>
+          <h3>Write the topic</h3>
+          <p>Up to 6,000 characters, who starts, and 4 to 20 messages in total.</p>
           <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit">
             <div class="pp" aria-hidden="true">
               <div class="pp__task" style="margin-top:0">Review my chapter 2 outline. One of you proposes a structure, the others find the weak spots.</div>
-              <div class="pp__row"><span class="pp__select">Starts with AI 1, Gemini</span><span class="pp__select">Max 8 replies</span></div>
+              <div class="pp__row"><span class="pp__select">Starts with AI 1, Gemini</span><span class="pp__select">8 messages</span></div>
             </div>
           </div></div></div>
         </article>
         <article class="card card--row span-4">
           <span class="step-num">3</span>
-          <h3>Press start, stop any time</h3>
-          <p>PONG waits for each answer to finish, then types it into the next chat in the round.</p>
+          <h3>Press start and watch</h3>
+          <p>PONG shows each AI when it is its turn, passes every finished answer on, and the last AI writes the final answer.</p>
           <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit">
             <div class="pp" aria-hidden="true">
-              <div class="pp__btns" style="margin-top:0"><span class="pp__go">Start ping-pong</span><span class="pp__stop">Stop</span></div>
-              <div class="pp__log"><div class="pp__log-h"><span>Live session</span><span class="num">2 of 8 replies</span></div>
-                <div class="pp__log-b"><span><b>Gemini to DeepSeek</b>, 1,024 characters</span><span>Waiting for DeepSeek</span></div></div>
+              <div class="pp__btns" style="margin-top:0"><span class="pp__go">Start group chat</span><span class="pp__stop">Stop</span></div>
+              <div class="pp__log"><div class="pp__log-h"><span>Live</span><span class="num">2 / 8 messages</span></div>
+                <div class="pp__log-b"><span><b>DeepSeek is answering</b> · 380 characters</span><span>Gemini answered, 1,024 characters</span></div></div>
             </div>
           </div></div></div>
         </article>
@@ -410,8 +409,8 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
   <section class="sc" id="thread" data-big-scene="letter-physics" data-big-scene-opts='{"hold": 1}' style="--h: 1" aria-labelledby="lp-h">
     <div class="sc__stage">
       <div class="lp__bg" aria-hidden="true"><img src="img/pong-2.webp" alt="" width="1344" height="752" loading="lazy"></div>
-      <h2 class="lp__a" id="lp-h">Up to four AIs. One thread.</h2>
-      <p class="lp__b">You decide when the debate stops.</p>
+      <h2 class="lp__a" id="lp-h">Up to four AIs. One group chat.</h2>
+      <p class="lp__b">One agreed answer at the end.</p>
     </div>
   </section>
 
@@ -441,23 +440,23 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
         </div>
         <div class="grid feat4">
           <article class="card card--row card--open span-3">
-            <h3>Sends only the newest answer</h3>
-            <p>Each handover carries 1,100 characters of the reply and about 550 of working memory, never the whole chat.</p>
+            <h3>Everyone hears everyone</h3>
+            <p>Each AI gets what the others wrote since its last turn, up to 1,500 characters a message, never the whole chat history.</p>
             <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit">
               <div class="pp bud" aria-hidden="true">
                 <div class="bud__bar"><i></i><i></i></div>
-                <div class="bud__keys"><span class="num">Reply 1,100</span><span class="num">Memory 550</span></div>
+                <div class="bud__keys"><span class="num">Newest 1,500</span><span class="num">Older 750</span></div>
                 <div class="bud__cut">Start the hero with today’s bread … middle cut to save tokens … next step: write the form errors.</div>
               </div>
             </div></div></div>
           </article>
           <article class="card card--row card--open span-3">
-            <h3>Stops on its own</h3>
-            <p>A closed tab, a switched chat or five minutes without a finished answer ends the session.</p>
+            <h3>Stops with a reason</h3>
+            <p>A closed tab, a sign-in window or an AI that never answers ends the chat with a clear message, never a silent hang.</p>
             <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit">
               <div class="pp" aria-hidden="true">
-                <div class="pp__log" style="margin-top:0"><div class="pp__log-h"><span>Live session</span><span>Stopped</span></div>
-                  <div class="pp__log-b"><span><b>A linked tab was closed.</b></span><span>Claude to Gemini, 790 characters</span><span>ChatGPT to Claude, 1,100 characters</span></div></div>
+                <div class="pp__log" style="margin-top:0"><div class="pp__log-h"><span>Live</span><span>Stopped</span></div>
+                  <div class="pp__log-b"><span><b>ChatGPT shows a window over the chat.</b></span><span>Claude answered, 790 characters</span><span>Gemini answered, 1,100 characters</span></div></div>
               </div>
             </div></div></div>
           </article>
@@ -468,7 +467,9 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
             <div class="pp perm" aria-hidden="true">
               <span><img src="assets/icons/openai.svg" alt="">chatgpt.com<em>Allowed</em></span>
               <span><img src="assets/icons/claude.svg" alt="">claude.ai<em>Allowed</em></span>
-              <span class="no">Every other site<em>No access</em></span>
+              <span><img src="assets/icons/gemini.svg" alt="">gemini.google.com<em>Allowed</em></span>
+              <span><img src="assets/icons/deepseek.svg" alt="">chat.deepseek.com<em>Allowed</em></span>
+              <span class="no">Every non-AI site<em>No access</em></span>
             </div>
           </div></div></div>
         </article>
@@ -490,8 +491,8 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
     <img class="layer kx-band__img" src="img/pong-3.webp" alt="" aria-hidden="true" width="1344" height="752" loading="lazy">
     <div class="wrap">
       <div class="kx-band__box">
-        <h2 id="speed-h">Passed on about three seconds after each answer ends</h2>
-        <p>PONG waits until the text has stopped changing for three seconds, then types it into the next chat. Five minutes without an answer stops the session.</p>
+        <h2 id="speed-h">Passed on as soon as each answer is done</h2>
+        <p>PONG reads each site’s own “answer finished” signal, in any language, then shows the next AI and types into it. Chat sites pause in hidden tabs, so keep the browser window visible.</p>
       </div>
     </div>
   </section>
@@ -516,18 +517,18 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
           <div class="inst" data-inst="firefox">
           <h3 class="inst-h">Firefox</h3>
           <ol class="install-list">
-            <li><span><a class="link" href="download/pong-firefox-0.1.0.zip" download>Download for Firefox</a>, then open <code>about:debugging</code> and choose This Firefox.</span></li>
+            <li><span><a class="link" href="download/pong-firefox-0.2.0.zip" download>Download for Firefox</a>, then open <code>about:debugging</code> and choose This Firefox.</span></li>
             <li><span>Press Load Temporary Add-on and pick the zip file. Firefox removes it again when it restarts.</span></li>
           </ol>
           </div>
           <div class="inst" data-inst="chrome">
           <h3 class="inst-h">Chrome</h3>
           <ol class="install-list">
-            <li><span><a class="link" href="download/pong-chrome-0.1.0.zip" download>Download for Chrome</a> and unzip it.</span></li>
+            <li><span><a class="link" href="download/pong-chrome-0.2.0.zip" download>Download for Chrome</a> and unzip it.</span></li>
             <li><span>Open <code>chrome://extensions</code>, turn on Developer mode, press Load unpacked and pick the unzipped folder.</span></li>
           </ol>
           </div>
-          <p class="t-small muted" style="margin-top:var(--s-5)">Then click the PONG icon, allow access to the two chat sites, pick your chats and press Start. Version 0.1 is experimental: try it with harmless messages first.</p>
+          <p class="t-small muted" style="margin-top:var(--s-5)">Then click the PONG icon, allow access to the AI sites, pick two to four chats and press Start. Version 0.2 is new: try it with harmless messages first.</p>
         </div>
         <div class="install-art span-6 start-7" data-visual role="img" aria-label="Two stacked chat panels with a message card moving between them">
           <!-- the hairline figure: an isometric line drawing of the relay that answers the pointer -->
@@ -547,12 +548,14 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
         </div>
         <div class="faq span-6 start-7">
           <div class="faq__item"><h3>Do I need API keys?</h3><p>No. PONG works in the AI tabs you are already signed in to.</p></div>
-          <div class="faq__item"><h3>Which AIs work?</h3><p>ChatGPT, Claude, Gemini, DeepSeek, Grok, Mistral, Perplexity and Copilot. ChatGPT and Claude are the most tested; the others are new and experimental. Up to four take turns in one round.</p></div>
+          <div class="faq__item"><h3>Which AIs work?</h3><p>ChatGPT, Claude, Gemini, DeepSeek, Grok, Mistral, Perplexity and Copilot, up to four at a time. ChatGPT and Gemini are tested on the live sites, Claude and DeepSeek on copies of their pages; Grok, Mistral, Perplexity and Copilot are experimental.</p></div>
+          <div class="faq__item"><h3>How does the group agree?</h3><p>Each AI sees everything the others wrote since its last turn. The last message asks for the final answer, and you copy it from the popup.</p></div>
+          <div class="faq__item"><h3>Why does PONG switch tabs?</h3><p>Chat sites stop drawing an answer in a hidden tab, so PONG shows the AI whose turn it is. Keep the browser window visible while the group chat runs.</p></div>
           <div class="faq__item"><h3>Does it cost anything?</h3><p>PONG is free and MIT licensed. Your usual plan limits on each AI site still apply.</p></div>
           <div class="faq__item"><h3>Where does my text go?</h3><p>Only into the chats you picked, through their normal message box. PONG has no server.</p></div>
           <div class="faq__item"><h3>What if an AI site changes?</h3><p>Typing and reading can break. PONG then stops with a message instead of guessing.</p></div>
           <div class="faq__item"><h3>Does it work in Chrome?</h3><p>Yes. There is a Firefox version and a Chrome version, with the same popup and the same rules.</p></div>
-          <div class="faq__item"><h3>Can I stop a debate halfway?</h3><p>Yes. Press Stop in the popup, or close one of the two tabs.</p></div>
+          <div class="faq__item"><h3>Can I stop halfway?</h3><p>Yes. Press Stop in the popup or on the page, or close one of the chat tabs.</p></div>
         </div>
       </div>
     </div>
@@ -564,7 +567,7 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
     <img class="kx-close__img" src="img/pong-1.webp" alt="" aria-hidden="true" width="1344" height="752" loading="lazy">
     <div class="closing__cta close--word">
       <div class="section-head--split">
-        <div><h2 id="close-h">Download PONG for Firefox</h2><p class="t-lead">Version 0.1, free under the MIT licence.</p></div>
+        <div><h2 id="close-h">Download PONG for Firefox</h2><p class="t-lead">Version 0.2, free under the MIT licence.</p></div>
         <a class="btn btn--primary" data-dl="auto" href="#install">Download the add-on</a>
       </div>
       <p class="close__word" aria-hidden="true">PONG</p>
@@ -572,7 +575,7 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
     <div class="closing__links">
       <div class="grid">
         <div class="span-4 stack-4">
-          <p class="footer__lede">A local Firefox and Chrome add-on that relays answers between two to four AI chats. Made by AltisDank.</p>
+          <p class="footer__lede">A local Firefox and Chrome add-on that puts two to four AI chats in one group chat. Made by AltisDank.</p>
         </div>
         <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#how">How it works</a></li><li><a href="#features">Features</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Get started</h3><ul><li><a href="#install">Install</a></li><li><a href="#faq">Questions</a></li></ul></div>
@@ -594,8 +597,8 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
   const ua = navigator.userAgent;
   const isFirefox = /Firefox\//.test(ua);
   const chromium = /Edg\//.test(ua) ? ['Edge', 'edge://extensions'] : /OPR\//.test(ua) ? ['Opera', 'opera://extensions'] : navigator.brave ? ['Brave', 'brave://extensions'] : /Chrome\//.test(ua) ? ['Chrome', 'chrome://extensions'] : null;
-  const FF = { name: 'Firefox', href: 'download/pong-firefox-0.1.0.zip' };
-  const CR = { name: chromium ? chromium[0] : 'Chrome', href: 'download/pong-chrome-0.1.0.zip' };
+  const FF = { name: 'Firefox', href: 'download/pong-firefox-0.2.0.zip' };
+  const CR = { name: chromium ? chromium[0] : 'Chrome', href: 'download/pong-chrome-0.2.0.zip' };
   const mine = isFirefox ? FF : chromium ? CR : null;
   if (mine) {
     const other = mine === FF ? CR : FF;

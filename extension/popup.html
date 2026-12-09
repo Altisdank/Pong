@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>PONG — Agent Relay</title>
+  <title>PONG — AI group chat</title>
   <link rel="stylesheet" href="popup.css">
   <script src="compat.js" defer></script>
   <script src="shared.js" defer></script>
@@ -15,17 +15,17 @@
   <main class="pp">
     <header class="pp__top">
       <span class="pp__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15 13 6M7.5 6H13v5.5"/><path d="M20 9l-9 9M16.5 18H11v-5.5"/></svg></span>
-      <span class="pp__name">PONG<small>Agent relay 0.1</small></span>
+      <span class="pp__name">PONG<small>AI group chat 0.2</small></span>
       <span id="stateBadge" class="state-badge"><i></i><span id="stateLabel">Idle</span></span>
     </header>
     <div class="pp__rule"></div>
 
-    <div id="access" class="banner" hidden><span>PONG needs access to the AI sites to read and write in the chats you pick.</span><button id="grant" type="button">Grant access</button></div>
+    <div id="access" class="banner" hidden><span>PONG needs access to the AI sites to write in the chats you pick.</span><button id="grant" type="button">Grant access</button></div>
     <div id="trial" class="banner" hidden></div>
 
-    <h1 class="pp__h">Up to four brains.<br><em>One thread.</em></h1>
+    <h1 class="pp__h">Up to four AIs.<br><em>One group chat.</em></h1>
 
-    <section aria-label="Chosen chats" id="slots">
+    <section aria-label="Chats in the group" id="slots">
       <div class="field"><label for="slot0">AI 1</label><select id="slot0" data-slot="0"></select></div>
       <div class="field"><label for="slot1">AI 2</label><select id="slot1" data-slot="1"></select></div>
       <div class="field field--opt"><label for="slot2">AI 3 <span>optional</span></label><select id="slot2" data-slot="2"></select></div>
@@ -33,22 +33,29 @@
       <button class="subtle" id="refresh" type="button">Refresh open tabs</button>
     </section>
 
-    <label for="mission" class="sr-only">Shared task</label>
-    <textarea id="mission" maxlength="4000" spellcheck="true" placeholder="Shared task, for example: plan a one-page site for a small bakery. Challenge each other’s ideas and agree on one layout. Pick 2 to 4 AI chats above: they answer in turn."></textarea>
+    <label for="mission" class="sr-only">Topic or task for the group</label>
+    <textarea id="mission" maxlength="6000" spellcheck="true" placeholder="Topic or task for the group, for example: what is the best way to learn Spanish in three months? The AIs answer in turn and finish with one agreed answer."></textarea>
 
     <div class="row">
-      <label class="control">Starts with<select id="startIndex"><option value="0">AI 1</option><option value="1">AI 2</option></select></label>
-      <label class="control">Max replies<select id="maxTurns"><option value="4">4</option><option value="6" selected>6</option><option value="8">8</option><option value="12">12</option><option value="20">20</option></select></label>
+      <label class="control">Starts with<select id="startIndex"><option value="0">AI 1</option></select></label>
+      <label class="control">Messages in total<select id="maxTurns"><option value="4">4</option><option value="6">6</option><option value="8" selected>8</option><option value="12">12</option><option value="16">16</option><option value="20">20</option></select></label>
     </div>
-    <label class="control control--wide">Reply length sent across<select id="replyChars"><option value="650">650 characters</option><option value="1100" selected>1,100 characters</option><option value="1800">1,800 characters</option><option value="3000">3,000 characters</option><option value="6000">6,000 characters</option></select></label>
+    <label class="control control--wide">Longest message passed on<select id="replyChars"><option value="800">800 characters</option><option value="1500" selected>1,500 characters</option><option value="2500">2,500 characters</option><option value="4000">4,000 characters</option><option value="6000">6,000 characters</option></select></label>
+    <label class="check"><input id="follow" type="checkbox" checked><span>Show each AI when it is its turn. <small>Chat sites pause in hidden tabs, so keep this on.</small></span></label>
 
     <div id="notice" class="notice" role="alert" aria-live="polite" hidden></div>
 
-    <div class="btns"><button id="start" type="button" class="go">Start ping-pong</button><button id="stop" type="button" class="stop" disabled>Stop</button></div>
+    <div class="btns"><button id="start" type="button" class="go">Start group chat</button><button id="stop" type="button" class="stop" disabled>Stop</button></div>
 
     <section class="log" aria-live="polite">
-      <div class="log__h"><span>Live session</span><span id="counter" class="num">0 / 6 replies</span></div>
-      <div id="activityBody" class="log__b">Waiting for a task.</div>
+      <div class="log__h"><span>Live</span><span id="counter" class="num">0 / 8 messages</span></div>
+      <div id="now" class="log__now">Waiting for a task.</div>
+      <div id="activityBody" class="log__b"></div>
+    </section>
+
+    <section id="finalBox" class="final" hidden>
+      <div class="final__h"><span id="finalFrom">Final answer</span><span class="final__btns"><button id="copy" type="button">Copy</button><button id="clear" type="button" class="subtle-btn">New chat</button></span></div>
+      <div id="finalText" class="final__t" tabindex="0"></div>
     </section>
 
     <footer><span>Local. No API keys. No telemetry.</span><a href="https://github.com/Altisdank/Pong" target="_blank" rel="noreferrer">Source code</a></footer>

@@ -1,0 +1,16 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><title>DeepSeek</title><script src="https://chat.deepseek.com/__mock/common.js"></script></head><body>
+<div id="msgs"></div>
+<textarea id="chat-input" placeholder="Meddelande till DeepSeek"></textarea>
+<div><div role="button" class="toggle">DeepThink</div><div role="button" aria-disabled="true" class="sendicon"><svg width="10" height="10"></svg></div></div>
+<script>
+const ta = document.getElementById('chat-input'), msgs = document.getElementById('msgs');
+let busy = false;
+ta.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || e.shiftKey) return; e.preventDefault();
+  const text = ta.value; if (!text.trim() || busy) return; busy = true; window.__got.push(text);
+  const u = document.createElement('div'); u.className = 'user'; u.textContent = text; msgs.appendChild(u); ta.value = '';
+  const a = document.createElement('div'); a.className = 'ds-markdown'; msgs.appendChild(a);
+  setTimeout(() => streamInto(a, replyFor('DeepSeek', text), () => { busy = false; }), 600);
+});
+document.querySelector('.toggle').addEventListener('click', () => window.__log.push('DeepThink clicked by mistake'));
+</script></body></html>

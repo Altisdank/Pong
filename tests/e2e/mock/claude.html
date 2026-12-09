@@ -1,0 +1,17 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><title>Claude</title><script src="https://claude.ai/__mock/common.js"></script></head><body>
+<div id="thread"></div>
+<fieldset><div class="ProseMirror" contenteditable="true" aria-label="Skriv din prompt till Claude"><p><br></p></div>
+<div><div><button aria-label="Lägg till filer">+</button><button aria-label="Skicka meddelande" disabled>↑</button></div></div></fieldset>
+<script>
+const ed = document.querySelector('.ProseMirror'), btn = document.querySelector('button[aria-label="Skicka meddelande"]'), th = document.getElementById('thread');
+new MutationObserver(() => { btn.disabled = !ed.innerText.trim(); }).observe(ed, { childList: true, subtree: true, characterData: true });
+function send() {
+  const text = ed.innerText; if (!text.trim()) return; window.__got.push(text);
+  const u = document.createElement('div'); u.dataset.testid = 'user-message'; u.textContent = text; th.appendChild(u);
+  ed.innerHTML = '<p><br></p>'; btn.disabled = true;
+  const a = document.createElement('div'); a.setAttribute('data-is-streaming', 'true'); a.innerHTML = '<div class="font-claude-response"></div><div><button aria-label="Kopiera"></button></div>'; th.appendChild(a);
+  setTimeout(() => streamInto(a.querySelector('.font-claude-response'), replyFor('Claude', text), () => a.setAttribute('data-is-streaming', 'false')), 800);
+}
+btn.addEventListener('click', send);
+ed.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+</script></body></html>

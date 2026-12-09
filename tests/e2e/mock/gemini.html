@@ -1,0 +1,31 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><title>Google Gemini</title><script src="https://gemini.google.com/__mock/common.js"></script></head><body>
+<div class="content-wrapper"><div id="chat-history"><user-query>An earlier question</user-query><model-response><div class="response-container"><message-content><div class="markdown" aria-busy="false">OLD ANSWER that must never be passed on.</div></message-content><div class="response-footer complete"></div></div><message-actions><button aria-label="Kopiera">⧉</button></message-actions></model-response></div></div>
+<rich-textarea><div class="ql-editor ql-blank textarea" contenteditable="true" role="textbox" aria-label="Ange en prompt för Gemini"><p><br></p></div></rich-textarea>
+<div class="ql-clipboard" contenteditable="true" tabindex="-1" style="position:absolute;left:-10000px"></div>
+<button class="mdc-icon-button send-button" aria-label="Skicka meddelande" aria-disabled="true">➤</button>
+<script>
+const ed = document.querySelector('.ql-editor'), btn = document.querySelector('.send-button'), hist = document.getElementById('chat-history');
+new MutationObserver(() => btn.setAttribute('aria-disabled', ed.innerText.trim() ? 'false' : 'true')).observe(ed, { childList: true, subtree: true, characterData: true });
+btn.addEventListener('click', () => {
+  // Like the real page: the click is handled on the next frame.
+  requestAnimationFrame(() => {
+    if (btn.getAttribute('aria-disabled') === 'true') return;
+    const text = ed.innerText; window.__got.push(text);
+    // Like the real page: the token is first split over several text nodes, then tidied up a moment later.
+    const q = document.createElement('user-query');
+    const [head, ...rest] = text.split('#');
+    q.append(document.createTextNode(head), document.createTextNode('#'), document.createTextNode(rest.join('#')));
+    hist.appendChild(q);
+    setTimeout(() => { q.textContent = text; }, 6000);
+    ed.innerHTML = '<p><br></p>';
+    const r = document.createElement('model-response');
+    r.innerHTML = '<div class="response-container"><h6 class="cdk-visually-hidden">Gemini sa</h6><message-content><div class="markdown markdown-main-panel" aria-busy="true"></div></message-content><div class="response-footer gap"></div></div>';
+    // Like the real page in a tab that is not drawing: the reply box itself shows up only a few seconds later.
+    setTimeout(() => hist.appendChild(r), 4000);
+    setTimeout(() => streamInto(r.querySelector('.markdown'), replyFor('Gemini', text), () => {
+      r.querySelector('.markdown').setAttribute('aria-busy', 'false'); r.querySelector('.response-footer').classList.add('complete');
+      r.insertAdjacentHTML('beforeend', '<message-actions><button aria-label="Kopiera">⧉</button></message-actions>');
+    }), 7000);
+  });
+});
+</script></body></html>
