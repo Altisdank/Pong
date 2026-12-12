@@ -216,7 +216,7 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
       <div class="hero__text">
         <h1 id="hero-h">A group chat for your AIs</h1>
         <p class="hero__lead">Open ChatGPT, Claude, Gemini or DeepSeek in two to four tabs and give them one topic. PONG lets them take turns, hear each other and finish with one agreed answer.</p>
-        <div class="btn-row"><a class="btn btn--primary" data-dl="main" href="download/pong-firefox-0.2.0.zip" download>Download for Firefox</a><a class="btn btn--secondary" data-dl="alt" href="download/pong-chrome-0.2.0.zip" download>Download for Chrome</a></div>
+        <div class="btn-row"><a class="btn btn--primary" data-dl="main" href="download/pong-firefox-0.2.1.zip" download>Download for Firefox</a><a class="btn btn--secondary" data-dl="alt" href="download/pong-chrome-0.2.1.zip" download>Download for Chrome</a></div>
       </div>
       <dl class="hero__facts">
         <div><dt>Browsers</dt><dd>Firefox 128+, Chrome 120+</dd></div>
@@ -517,14 +517,14 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
           <div class="inst" data-inst="firefox">
           <h3 class="inst-h">Firefox</h3>
           <ol class="install-list">
-            <li><span><a class="link" href="download/pong-firefox-0.2.0.zip" download>Download for Firefox</a>, then open <code>about:debugging</code> and choose This Firefox.</span></li>
+            <li><span><a class="link" href="download/pong-firefox-0.2.1.zip" download>Download for Firefox</a>, then open <code>about:debugging</code> and choose This Firefox.</span></li>
             <li><span>Press Load Temporary Add-on and pick the zip file. Firefox removes it again when it restarts.</span></li>
           </ol>
           </div>
           <div class="inst" data-inst="chrome">
           <h3 class="inst-h">Chrome</h3>
           <ol class="install-list">
-            <li><span><a class="link" href="download/pong-chrome-0.2.0.zip" download>Download for Chrome</a> and unzip it.</span></li>
+            <li><span><a class="link" href="download/pong-chrome-0.2.1.zip" download>Download for Chrome</a> and unzip it.</span></li>
             <li><span>Open <code>chrome://extensions</code>, turn on Developer mode, press Load unpacked and pick the unzipped folder.</span></li>
           </ol>
           </div>
@@ -597,8 +597,8 @@ html { scrollbar-color: #3a3a3a var(--p-bg); }
   const ua = navigator.userAgent;
   const isFirefox = /Firefox\//.test(ua);
   const chromium = /Edg\//.test(ua) ? ['Edge', 'edge://extensions'] : /OPR\//.test(ua) ? ['Opera', 'opera://extensions'] : navigator.brave ? ['Brave', 'brave://extensions'] : /Chrome\//.test(ua) ? ['Chrome', 'chrome://extensions'] : null;
-  const FF = { name: 'Firefox', href: 'download/pong-firefox-0.2.0.zip' };
-  const CR = { name: chromium ? chromium[0] : 'Chrome', href: 'download/pong-chrome-0.2.0.zip' };
+  const FF = { name: 'Firefox', href: 'download/pong-firefox-0.2.1.zip' };
+  const CR = { name: chromium ? chromium[0] : 'Chrome', href: 'download/pong-chrome-0.2.1.zip' };
   const mine = isFirefox ? FF : chromium ? CR : null;
   if (mine) {
     const other = mine === FF ? CR : FF;

@@ -6,18 +6,18 @@ PONG is a local Firefox and Chrome add-on that puts **two to four AI chats** you
 
 Website: https://altisdank.github.io/Pong/
 
-> **Status: 0.2.0.** A full group chat was run on the live ChatGPT and Gemini sites (December 2026). Claude and DeepSeek are tested against copies of their pages; Grok, Mistral, Perplexity and Copilot are experimental. Chat sites change their pages, so try it with harmless messages first.
+> **Status: 0.2.1.** Version 0.2.0 ran a full group chat on the live ChatGPT and Gemini sites (December 2026). Claude and DeepSeek are tested against copies of their pages; Grok, Mistral, Perplexity and Copilot are experimental. Chat sites change their pages, so try it with harmless messages first.
 
 ## Quick start
 
-**Chrome:** download `pong-chrome-0.2.0.zip` from the website (or `docs/download/`) and unzip it. Open `chrome://extensions`, turn on **Developer mode**, press **Load unpacked** and pick the unzipped folder.
+**Chrome:** download `pong-chrome-0.2.1.zip` from the website (or `docs/download/`) and unzip it. Open `chrome://extensions`, turn on **Developer mode**, press **Load unpacked** and pick the unzipped folder.
 
-**Firefox:** download `pong-firefox-0.2.0.zip`, open `about:debugging` → **This Firefox** → **Load Temporary Add-on** and pick the zip. (A temporary add-on is removed when Firefox restarts; a permanent install needs signing through Mozilla Add-ons.)
+**Firefox:** download `pong-firefox-0.2.1.zip`, open `about:debugging` → **This Firefox** → **Load Temporary Add-on** and pick the zip. (A temporary add-on is removed when Firefox restarts; a permanent install needs signing through Mozilla Add-ons.)
 
 Then:
 
 1. Open each AI you want in its own tab and sign in. A fresh new chat is fine.
-2. Click the PONG icon. If it shows **Grant access**, press it and reload the AI tabs once.
+2. Click the PONG icon and select the tabs to include. If it shows **Grant access**, press it and reload the AI tabs once.
 3. Pick AI 1 to AI 4, write the topic, choose who starts and how many messages in total (4 to 20), and press **Start group chat**.
 4. PONG brings each AI to the front when it is its turn. Keep the browser window visible: chat sites stop drawing their answer in a hidden tab.
 5. When it is done, the popup shows the final answer with a **Copy** button. **Stop** (in the popup or on the page) ends the chat at once.
@@ -45,7 +45,7 @@ Node.js 20 or later, no npm dependencies:
 ```bash
 npm test          # unit tests: messages, group-chat order, errors (node --test)
 npm run check     # manifest, permissions, syntax
-npm run build     # dist/pong-firefox-0.2.0.zip, dist/pong-chrome-0.2.0.zip, copies to docs/download/
+npm run build     # dist/pong-firefox-0.2.1.zip, dist/pong-chrome-0.2.1.zip, copies to docs/download/
 ```
 
 Browser tests (Python + Playwright with Chromium), against copies of how the real pages behave (2026 ChatGPT page, Gemini, Claude, DeepSeek; Swedish labels; answers that only render on frames; an old answer already on the page):
@@ -54,6 +54,7 @@ Browser tests (Python + Playwright with Chromium), against copies of how the rea
 python3 tests/e2e/groupchat.py dist/chrome   # four AIs, two rounds, final answer
 python3 tests/e2e/blocked.py dist/chrome           # a sign-in window stops the chat with a clear message
 python3 tests/e2e/blocked.py dist/chrome stuck=1   # a Send button that does nothing: clear message, box emptied
+python3 tests/e2e/blocked.py dist/chrome reload=1  # lost message after reload, no automatic resend
 ```
 
 ## Paywall hook (off)

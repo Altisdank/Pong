@@ -11,7 +11,8 @@ SITES = [('Gemini', 'https://gemini.google.com/app', 'gemini.html'),
          ('Claude', 'https://claude.ai/new', 'claude.html')]
 async def main():
     async with async_playwright() as pw:
-        ctx = await pw.chromium.launch_persistent_context(tempfile.mkdtemp(), headless=True, channel='chromium',
+        ctx = await pw.chromium.launch_persistent_context(tempfile.mkdtemp(), headless=True, channel='chromium', executable_path=os.getenv('CHROMIUM_PATH'),
+            ignore_default_args=['--disable-extensions'],
             args=[f'--disable-extensions-except={EXT}', f'--load-extension={EXT}'], viewport={'width': 1100, 'height': 800})
         def make_handler(page_file):
             async def handler(route):
@@ -38,6 +39,23 @@ async def main():
         ids = dict(await pop.evaluate("browser.tabs.query({}).then(t=>t.map(x=>[new URL(x.url).hostname,x.id]))"))
         for i, (name, url, f) in enumerate(SITES):
             await pop.select_option(f'#slot{i}', str(ids[url.split('/')[2]]))
+        # A previous message can be re-rendered before the site displays our own prompt.
+        await pages['ChatGPT'].evaluate('''() => {
+            window.replyFor = () => '4';
+            const form = document.querySelector('form');
+            form.addEventListener('submit', () => {
+                const list = document.querySelector('ol');
+                const user = list.querySelector('li[data-message-role=user]');
+                const old = document.createElement('li');
+                old.dataset.messageRole = 'assistant';
+                old.dataset.messageComplete = '';
+                old.textContent = 'OLD ANSWER';
+                list.prepend(old);
+                const prompt = user.textContent;
+                user.textContent = '';
+                setTimeout(() => user.textContent = prompt, 3600);
+            }, {once: true});
+        }''')
         await pop.fill('#mission', 'Vad är bästa sättet att lära sig spanska på tre månader?')
         await pop.select_option('#maxTurns', '8')
         await pop.click('#start')
@@ -62,6 +80,7 @@ async def main():
         print('visibility samples with a hidden page:', hidden_seen, 'of', len(vis_samples) * 4)
         counts = [len(await p.evaluate('window.__got')) for p in pages.values()]
         ok = s['status'] == 'done' and not leaked and s.get('finalFrom') == 'Claude' and counts == [2, 2, 2, 2]
+        assert s['transcript'][2]['text'] == '4', s
         print('E2E', 'PASS' if ok else 'FAIL')
         await ctx.close()
         sys.exit(0 if ok else 1)
