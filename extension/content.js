@@ -3,7 +3,7 @@
  * and hands the answer back to the add-on. It never sends anything on its own. */
 (() => {
   'use strict';
-  const VERSION = '0.2.0';
+  const VERSION = '0.2.1';
 
   // A copy from an earlier load of the add-on (after an update or a reload) can no longer reach it.
   // Replace that copy instead of giving up, otherwise the tab only works again after a page reload.
@@ -206,7 +206,7 @@
   // ---------------------------------------------------------------------------------------------
   // Finding PONG's own message on the page. Every message starts with "PONG #token".
   // ---------------------------------------------------------------------------------------------
-  const isOwnUi = (el) => !!el.closest('[contenteditable="true"], textarea, input, [data-pong-ui]');
+  const isOwnUi = (el) => !!el.closest('[contenteditable="true"], textarea, input, [data-pong-ui], script, style, template, noscript');
   function findMarker(token) {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
@@ -228,11 +228,12 @@
 
   // The answer to PONG's message: the AI messages that come after it on the page.
   function readAnswer(job) {
+    if (!job.marker?.isConnected) return null;
     if (site) {
       // Answers that were already on the page before PONG sent its message never count.
       let els = outermost(site.assistants()).filter((el) => !job.before.has(el));
       // And they must come after PONG's own message on the page, once that message can be found.
-      if (job.marker) els = els.filter((el) => follows(job.marker, el));
+      els = els.filter((el) => follows(job.marker, el));
       if (els.length) {
         const text = els.map((el) => site.text(el)).filter(Boolean).join('\n\n');
         return { text, done: site.done(els[els.length - 1]), how: 'site' };
@@ -473,9 +474,10 @@
       await sleep(700);
       if (job !== j) return;
       // Prefer the exact text of PONG's message; a fallback element is upgraded once the text shows up.
-      if (!j.marker || !j.marker.isConnected || j.marker.nodeType !== Node.TEXT_NODE) {
+      if (!j.marker || !j.marker.isConnected || !j.marker.textContent.includes(j.token) || j.marker.nodeType !== Node.TEXT_NODE) {
         const m = findMarker(j.token);
-        if (m) { j.marker = m; if (!j.markerAt) j.markerAt = Date.now(); }
+        j.marker = m;
+        if (m && !j.markerAt) j.markerAt = Date.now();
       }
       const ans = readAnswer(j);
       const text = ans?.text || '';

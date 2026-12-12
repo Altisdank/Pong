@@ -16,17 +16,21 @@
   let lastSession = null;
 
   // Firefox may leave the site permissions ungranted until you allow them.
+  function selectedOrigins() {
+    return [...new Set(chosen().map(({ slot }) => slotEl(slot).selectedOptions[0].dataset.origin))];
+  }
   async function checkAccess() {
+    const origins = selectedOrigins();
     let ok = true;
-    try { ok = await browser.permissions.contains({ origins: L.HOSTS }); } catch { /* Chrome grants them at install */ }
+    try { ok = !origins.length || await browser.permissions.contains({ origins }); } catch { /* Chrome grants them at install */ }
     $('access').hidden = ok;
     return ok;
   }
   async function grant() {
     try {
-      const ok = await browser.permissions.request({ origins: L.HOSTS });
+      const ok = await browser.permissions.request({ origins: selectedOrigins() });
       await checkAccess();
-      if (ok) notify('Access granted. Reload the AI tabs once.');
+      notify(ok ? 'Access granted. Reload the AI tabs once.' : 'Access denied. Allow the selected sites to start.');
     } catch (e) { notify(e.message); }
   }
   // Paywall hook: shows nothing while license.js has enabled: false.
@@ -42,7 +46,9 @@
   }
 
   async function refreshTabs() {
-    for (let i = 0; i < SLOTS; i++) selected[i] = slotEl(i).value || selected[i];
+    for (let i = 0; i < SLOTS; i++) {
+      if (slotEl(i).options.length) selected[i] = slotEl(i).value;
+    }
     const tabs = (await browser.tabs.query({})).filter((t) => L.providerForUrl(t.url));
     for (let i = 0; i < SLOTS; i++) {
       const select = slotEl(i);
@@ -54,6 +60,7 @@
       for (const tab of tabs) {
         const option = document.createElement('option');
         option.value = String(tab.id);
+        option.dataset.origin = 'https://' + new URL(tab.url).hostname + '/*';
         option.textContent = `${L.providerName(L.providerForUrl(tab.url))}: ${tab.title || 'New chat'}`.slice(0, 64);
         select.appendChild(option);
       }
@@ -77,6 +84,7 @@
     return out;
   }
   function updateStart() {
+    checkAccess();
     const sel = $('startIndex');
     const keep = sel.value;
     const list = chosen();
@@ -198,7 +206,6 @@
     if (typeof s?.follow === 'boolean') $('follow').checked = s.follow;
     if (Array.isArray(s?.slots)) s.slots.forEach((x, i) => { if (i < SLOTS) selected[i] = String(x.id); });
     if (result?.ok) render(s);
-    await checkAccess();
     await showLicense();
     await refreshTabs();
     if (Number.isInteger(s?.first)) $('startIndex').value = String(s.first);

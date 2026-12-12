@@ -156,7 +156,7 @@ async function handleReply(msg, sender) {
   const slot = s.slots[i];
   if (sender.tab?.id !== slot.id || msg.token !== s.pending.token) return { ok: false, ignored: 'not the AI PONG is waiting for' };
   const text = L.clean(msg.text);
-  if (text.length < 2) {
+  if (!text) {
     await halt(`${slot.name} gave an empty answer.`, 'error');
     return { ok: false };
   }
@@ -213,18 +213,24 @@ async function handleError(msg, sender) {
   return { ok: true };
 }
 
-// Called while the popup is open: if PONG heard nothing from the waiting tab for a while, check on it.
+async function resumePending(s) {
+  const p = s.pending;
+  const slot = s.slots[p.slot];
+  try {
+    const result = await deliver(slot.id, { kind: 'PONG_RESUME', sessionId: s.id, token: p.token, name: slot.name });
+    if (result?.ok) return;
+  } catch { /* The page may have gone away during recovery. */ }
+  await halt(`Could not find the pending message in ${slot.name}. Reopen the original chat and start again. Nothing was resent.`, 'error');
+}
+
+// While the popup is open, check on a tab that went quiet.
 async function checkOnPending(s) {
   const p = s.pending;
   if (s.status !== 'running' || !p || p.phase === 'typing') return;
   if (Date.now() - p.updated < 45000 || Date.now() - (p.checkedAt || 0) < 30000) return;
   p.checkedAt = Date.now();
   await save(s);
-  const slot = s.slots[p.slot];
-  try {
-    const r = await deliver(slot.id, { kind: 'PONG_PING' });
-    if (!r?.busy || r.token !== p.token) await deliver(slot.id, { kind: 'PONG_RESUME', sessionId: s.id, token: p.token, name: slot.name });
-  } catch { /* reported by the tab events */ }
+  await resumePending(s);
 }
 
 async function onMessage(msg, sender) {
@@ -273,7 +279,7 @@ browser.tabs.onUpdated.addListener((tabId, change) => {
     }
     // The page reloaded while PONG waited for this AI: pick the answer up again from the page.
     if (change.status === 'complete' && s.pending?.slot === i && s.pending.phase !== 'typing') {
-      try { await deliver(tabId, { kind: 'PONG_RESUME', sessionId: s.id, token: s.pending.token, name: slot.name }); } catch { /* ignore */ }
+      await resumePending(s);
     }
   });
 });

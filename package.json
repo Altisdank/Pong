@@ -1,6 +1,6 @@
 {
   "name": "pong-agent-relay",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Firefox and Chrome add-on that puts two to four AI chats in one group chat",
   "scripts": {

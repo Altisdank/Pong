@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "PONG — Agent Relay",
   "description": "Put two to four AI chats (ChatGPT, Claude, Gemini, DeepSeek and more) in one group chat. They answer in turn and agree on a final answer. Local, no API keys.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": "AltisDank",
   "browser_specific_settings": {
     "gecko": {
