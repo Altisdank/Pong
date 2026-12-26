@@ -4,7 +4,7 @@
 
 PONG is a local Firefox and Chrome add-on that puts **two to four AI chats** you already have open (ChatGPT, Claude, Gemini, DeepSeek, Grok, Mistral, Perplexity, Copilot) in one group chat. They take turns, each one hears what the others said, and the last one writes the group's final answer. No API keys, no backend, no telemetry. Made by **AltisDank**.
 
-Website: https://altisdank.github.io/Pong/
+Website: https://altisdank.com/Pong/
 
 > **Status: 0.2.0.** A full group chat was run on the live ChatGPT and Gemini sites (December 2026). Claude and DeepSeek are tested against copies of their pages; Grok, Mistral, Perplexity and Copilot are experimental. Chat sites change their pages, so try it with harmless messages first.
 
